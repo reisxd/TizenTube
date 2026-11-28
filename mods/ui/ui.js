@@ -5,6 +5,7 @@ import { configRead, configWrite } from '../config.js';
 import updateStyle from './theme.js';
 import { showToast } from './ytUI.js';
 import modernUI from './settings.js';
+import { showRecentSearches } from '../features/recentSearches.js';
 import resolveCommand, { patchResolveCommand } from '../resolveCommand.js';
 import { pipToFullscreen } from '../features/pictureInPicture.js';
 import getCommandExecutor from './customCommandExecution.js';
@@ -203,6 +204,11 @@ function execute_once_dom_loaded() {
     } else if (evt.keyCode == 404) {
       if (evt.type === 'keydown') {
         modernUI();
+      }
+    } else if (evt.keyCode == 405 || evt.keyCode == 170) {
+      // Yellow: recent searches
+      if (evt.type === 'keydown' && configRead('enableRecentSearches')) {
+        showRecentSearches();
       }
     } else if (evt.keyCode == 39) {
       // Right key, for PiP

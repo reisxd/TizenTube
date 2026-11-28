@@ -49,6 +49,7 @@
                     "endScreenCards": "Hide End Screen Cards",
                     "youThereRenderer": "Enable 'Are you still watching?' Renderer",
                     "paidPromoOverlay": "Enable 'Includes paid promotion' Overlay",
+                    "recentSearches": "Remember recent searches",
                     "whosWatching": {
                         "title": "Who's Watching Menu",
                         "options": {
@@ -328,5 +329,12 @@
             "title": "Sidebar Contents Updated",
             "subtitle": "The sidebar contents have been updated."
         }
+    },
+    "recentSearches": {
+        "title": "Recent searches",
+        "subtitle": "Select one to search again. Yellow button opens this list.",
+        "empty": "No recent searches yet.",
+        "clear": "Clear recent searches",
+        "cleared": "Recent searches cleared"
     }
 }
