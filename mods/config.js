@@ -71,6 +71,7 @@ const defaultConfig = {
   disableEnlargingThumbnails: false,
   enableShrinkingThumbnails: false,
   hideRelatedVideosPlayer: false,
+  enableHdr: true,
 };
 
 let localConfig;
