@@ -49,6 +49,7 @@
                     "endScreenCards": "Hide End Screen Cards",
                     "youThereRenderer": "Enable 'Are you still watching?' Renderer",
                     "paidPromoOverlay": "Enable 'Includes paid promotion' Overlay",
+                    "resumeFix": "Always resume from where you left off",
                     "whosWatching": {
                         "title": "Who's Watching Menu",
                         "options": {
