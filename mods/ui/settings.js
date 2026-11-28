@@ -247,6 +247,11 @@ export default function modernUI(update, parameters) {
                     value: 'enablePaidPromotionOverlay'
                 },
                 {
+                    name: t('settings.options.misc.options.resumeFix'),
+                    icon: 'TIMER',
+                    value: 'enableResumeFix'
+                },
+                {
                     name: t('settings.options.misc.options.whosWatching.title'),
                     icon: 'ACCOUNT_CIRCLE',
                     menuId: 'tt-whos-watching-menu-settings',

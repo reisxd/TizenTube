@@ -46,6 +46,7 @@
                     "endScreenCards": "Bitiş Ekranı Kartlarını Gizle",
                     "youThereRenderer": "'Hâlâ izliyor musunuz?' Öğesini Etkinleştir",
                     "paidPromoOverlay": "'Ücretli tanıtım içerir' Katmanını Etkinleştir",
+                    "resumeFix": "Her zaman kaldığı yerden devam et",
                     "whosWatching": {
                         "title": "Kim İzliyor Menüsü",
                         "options": {
