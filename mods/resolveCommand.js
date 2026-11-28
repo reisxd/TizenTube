@@ -8,6 +8,7 @@ import { t } from 'i18next';
 import { requestNextAndNavigateChannel, getFeedbackPanelTokens, sendFeedbackToken } from './utils/innerTubeCalls.js';
 import qrcode from 'qrcode-npm';
 import showGuideSettings from './ui/sidebarModification.js';
+import { showRecentSearches, clearRecentSearches } from './features/recentSearches.js';
 
 export default function resolveCommand(cmd, _) {
     // resolveCommand function is pretty OP, it can do from opening modals, changing client settings and way more.
@@ -289,6 +290,13 @@ function customAction(action, parameters) {
                 overlayMessageRenderer(t('player.share.qrCodeScanMessage')),
                 QrCodeRenderer(qrDataUrl)
             ]), 'tt-share-modal');
+            break;
+        case 'SHOW_RECENT_SEARCHES':
+            showRecentSearches();
+            break;
+        case 'CLEAR_RECENT_SEARCHES':
+            clearRecentSearches();
+            showToast(t('recentSearches.title'), t('recentSearches.cleared'));
             break;
         case 'SHOW_GUIDE_BUTTONS':
             showGuideSettings('SHOW_GUIDE_BUTTONS', parameters);

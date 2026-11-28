@@ -46,6 +46,7 @@
                     "endScreenCards": "Bitiş Ekranı Kartlarını Gizle",
                     "youThereRenderer": "'Hâlâ izliyor musunuz?' Öğesini Etkinleştir",
                     "paidPromoOverlay": "'Ücretli tanıtım içerir' Katmanını Etkinleştir",
+                    "recentSearches": "Son aramaları hatırla",
                     "whosWatching": {
                         "title": "Kim İzliyor Menüsü",
                         "options": {
@@ -328,5 +329,12 @@
     },
     "common": {
         "back": "Geri"
+    },
+    "recentSearches": {
+        "title": "Son aramalar",
+        "subtitle": "Tekrar aramak için birini seçin. Sarı tuş bu listeyi açar.",
+        "empty": "Henüz arama yok.",
+        "clear": "Son aramaları temizle",
+        "cleared": "Son aramalar temizlendi"
     }
 }
