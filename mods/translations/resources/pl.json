@@ -6,7 +6,7 @@
         "options": {
             "socialMedia": {
                 "title": "Linki do mediów społecznościowych",
-                "qrCodeScanMessage": "Możesz odwiedzić stronę {{name}}, skanując poniższy kod QR.",
+                "qrCodeScanMessage": "Możesz odwiedzić tę stronę, skanując poniższy kod QR.",
                 "announcements": "Ogłoszenia",
                 "group": "Grupa",
                 "website": "Strona internetowa",
@@ -45,7 +45,7 @@
                 "options": {
                     "endScreenCards": "Ukryj karty końcowe",
                     "youThereRenderer": "Powiadomienie o bezczynności",
-                    "paidPromoOverlay": "Włącz informację o płatnej promocji",
+                    "paidPromoOverlay": "Informacje o płatnej promocji",
                     "whosWatching": {
                         "title": "Ekran „Kto ogląda”",
                         "options": {
@@ -58,7 +58,7 @@
                     "hqThumbnails": "Wysoka jakość miniaturek",
                     "longPress": "Włącz funkcje przytrzymania",
                     "shorts": "Włącz Shorts",
-                    "videoPreviews": "Włącz podgląd filmu",
+                    "videoPreviews": "Odtwarzaj podgląd",
                     "ttWelcomeMsg": "Pokaż powitanie TT",
                     "guestSignInReminder": "Przypomnienie o zalogowaniu się dla gości",
                     "reloadHomeOnStartup": "Odśwież stronę główną przy starcie"
@@ -69,7 +69,7 @@
                 "options": {
                     "showLocalSubtitle": "Pokaż lokalne napisy",
                     "showHiddenSubtitles": "Pokaż ukryte napisy",
-                    "persistCaptionStyle": "Remember Caption Style"
+                    "persistCaptionStyle": "Pamiętaj styl napisów"
                 }
             },
             "videoPlayer": {
@@ -107,7 +107,7 @@
                     },
                     "codecAny": "Dowolny",
                     "qualityAuto": "Automatyczna",
-                    "hideRelatedVideosPlayer": "Hide Related Videos"
+                    "hideRelatedVideosPlayer": "Ukryj podobne filmy"
                 }
             },
             "time": {
@@ -117,7 +117,7 @@
                 "minutes": "{{count}} min"
             },
             "uiSettings": {
-                "title": "Ustawienia interfejsu użytkownika",
+                "title": "Interfejs użytkownika",
                 "subtitle": "Dostosuj interfejs użytkownika do swoich preferencji",
                 "options": {
                     "hideWatchedVideos": {
@@ -178,24 +178,24 @@
                             "enableClock": "Włącz zegar",
                             "isClock12HourFormat": "Format 12-godzinny",
                             "clockShowSeconds": "Pokaż sekundy",
-                            "clockHideWhenVideoPlaying": "Hide Clock While Video is Playing"
+                            "clockHideWhenVideoPlaying": "Ukryj zegar podczas odtwarzania"
                         }
                     },
-                    "disableEnlargingThumbnails": "Disable Enlarged Thumbnails",
-                    "enableShrinkingThumbnails": "Enable Shrinked Thumbnails",
+                    "disableEnlargingThumbnails": "Wyłącz powiększenie miniaturek",
+                    "enableShrinkingThumbnails": "Włącz zmniejszenie miniaturek",
                     "sortSidebarContents": {
-                        "title": "Sort Sidebar Contents",
-                        "subtitle": "Reorder sidebar contents to your preference",
+                        "title": "Sortuj treści paska bocznego",
+                        "subtitle": "Zmień kolejność elementów paska bocznego według preferencji",
                         "moveUp": {
-                            "title": "Move Up",
-                            "subtitle": "Move this item up in the sidebar"
+                            "title": "Przenieś do góry",
+                            "subtitle": "Przenieś ten element do góry na pasku bocznym"
                         },
                         "moveDown": {
-                            "title": "Move Down",
-                            "subtitle": "Move this item down in the sidebar"
+                            "title": "Przenieś w dół",
+                            "subtitle": "Przenieś ten element w dół na pasku bocznym"
                         },
-                        "addToSidebar": "Add Channel to Sidebar",
-                        "removeFromSidebar": "Remove Channel from Sidebar"
+                        "addToSidebar": "Dodaj kanał do paska bocznego",
+                        "removeFromSidebar": "Usuń kanał z paska bocznego"
                     }
                 }
             },
@@ -225,8 +225,8 @@
                     "subtitle": "Używasz już najnowszej wersji ({{version}}) TizenTube Cobalt."
                 },
                 "checkFailed": {
-                    "title": "TizenTube update check failed",
-                    "subtitle": "Could not check for updates."
+                    "title": "Błąd aktualizacji TizenTube",
+                    "subtitle": "Nie udało się sprawdzić dostępności aktualizacji."
                 },
                 "downloading": {
                     "title": "Aktualizacja TizenTube",
@@ -287,46 +287,46 @@
         "next": "Następny",
         "withTizenTube": "Za pomocą TizenTube",
         "share": {
-            "title": "Share",
-            "button": "Share",
-            "qrCodeScanMessage": "Scan the QR code below to share this video."
+            "title": "Udostępnianie",
+            "button": "Udostępnij",
+            "qrCodeScanMessage": "Aby udostępnić film, zeskanuj poniższy kod QR"
         },
-        "screenOff": "Turn off screen",
+        "screenOff": "Wyłącz ekran",
         "chapters": {
-            "title": "Chapters",
-            "enterNudge": "To view chapters, press the up arrow button",
-            "navNudge": "Navigate between chapters",
-            "navNudgeA11y": "Press the left or right arrow button to navigate between chapters"
+            "title": "Rozdziały",
+            "enterNudge": "Aby wyświetlć rozdziały, naciśnij przycisk w górę",
+            "navNudge": "Poruszaj się między rozdziałami",
+            "navNudgeA11y": "Naciskaj przycisk w lewo lub w prawo, aby przechodzić między rozdziałami"
         },
         "queue": {
-            "title": "Queued Videos",
-            "clear": "Clear Queue"
+            "title": "W kolejce",
+            "clear": "Wyczyść kolejkę"
         },
         "subtitles": {
-            "otherLanguages": "Other Languages"
+            "otherLanguages": "Inne języki"
         }
     },
     "toasts": {
         "videoAddedToQueue": "Dodano film do kolejki",
         "videoQueueCleared": "Kolejka została wyczyszczona.",
         "sidebarContentsUpdated": {
-            "title": "Sidebar Contents Updated",
-            "subtitle": "The sidebar contents have been updated."
+            "title": "Zaktualizowano",
+            "subtitle": "Zawartość paska bocznego"
         },
-        "feedbackSent": "Feedback sent."
+        "feedbackSent": "Przesłano opinię."
     },
     "videoMenu": {
-        "notInterested": "Not interested",
-        "dontRecommendChannel": "Don't recommend channel",
-        "play": "Play",
-        "saveToWatchLater": "Save to Watch Later",
-        "removeFromWatchLater": "Remove from Watch Later",
-        "saveToPlaylist": "Save to Playlist",
-        "addToQueue": "Add to Queue",
-        "goToChannel": "Go To Channel",
-        "videoOptions": "Video options"
+        "notInterested": "Nie interesuje mnie to",
+        "dontRecommendChannel": "Nie polecaj kanału",
+        "play": "Odtwórz",
+        "saveToWatchLater": "Zapisz na liście Do obejrzenia",
+        "removeFromWatchLater": "Usuń z listy Do obejrzenia",
+        "saveToPlaylist": "Zapisz na playliście",
+        "addToQueue": "Dodaj do kolejki",
+        "goToChannel": "Przejdź do kanału",
+        "videoOptions": "Opcje filmu"
     },
     "common": {
-        "back": "Back"
+        "back": "Wróć"
     }
 }
