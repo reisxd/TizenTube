@@ -81,7 +81,7 @@
                         "options": {
                             "enableVPUIPatching": "Włącz modyfikację interfejsu odtwarzacza",
                             "previousNextBtns": "Włącz przyciski Poprzedni i Następny",
-                            "showSuperThxBtn": "Pokaż przycisk Super Podziękowania",
+                            "showSuperThxBtn": "Pokaż przycisk superpodziękowań",
                             "showAIAskBtn": "Pokaż przycisk Zapytaj",
                             "showSpeedCtrlBtn": "Pokaż przycisk kontroli prędkości",
                             "addMPBtn": "Pokaż przycisk miniodtwarzacza",
@@ -146,7 +146,7 @@
                         }
                     },
                     "disableSidebarContents": {
-                        "title": "Wyłącz zawartość paska bocznego",
+                        "title": "Ukryj elementy paska bocznego",
                         "subtitle": "Wybierz elementy do ukrycia"
                     },
                     "launchToOnStartup": {
@@ -181,11 +181,11 @@
                             "clockHideWhenVideoPlaying": "Ukryj zegar podczas odtwarzania"
                         }
                     },
-                    "disableEnlargingThumbnails": "Wyłącz powiększenie miniaturek",
-                    "enableShrinkingThumbnails": "Włącz zmniejszenie miniaturek",
+                    "disableEnlargingThumbnails": "Wyłącz powiększone miniaturki",
+                    "enableShrinkingThumbnails": "Włącz mniejsze miniaturki",
                     "sortSidebarContents": {
-                        "title": "Sortuj treści paska bocznego",
-                        "subtitle": "Zmień kolejność elementów paska bocznego według preferencji",
+                        "title": "Kolejność elementów paska bocznego",
+                        "subtitle": "Zmień kolejność elementów według preferencji",
                         "moveUp": {
                             "title": "Przenieś do góry",
                             "subtitle": "Przenieś ten element do góry na pasku bocznym"
@@ -221,7 +221,7 @@
                     "subtitle": "Sprawdź dostępność aktualizacji później"
                 },
                 "upToDate": {
-                    "title": "TizenTube jest aktualne",
+                    "title": "TizenTube jest aktualny",
                     "subtitle": "Używasz już najnowszej wersji ({{version}}) TizenTube Cobalt."
                 },
                 "checkFailed": {
@@ -241,7 +241,7 @@
         },
         "supportTT": {
             "title": "Wesprzyj TizenTube",
-            "subtitle": "❤️ Okaż wsparcie dla TizenTube i jego rozwoju",
+            "subtitle": "❤️ Okaż wsparcie rozwojowi TizenTube",
             "content": {
                 "1": "Jeśli podoba Ci się TizenTube i chcesz pomóc w jego rozwoju, oto co możesz zrobić:",
                 "2": "1. Oznacz repozytorium na GitHubie gwiazdką, aby zwiększyć jego widoczność.",
@@ -254,7 +254,7 @@
     },
     "welcomeMsg": {
         "title": "Witaj w TizenTube",
-        "subtitle": "Aby przejść do ustawień, wejdź w ustawienia i wybierz Ustawienia TizenTube."
+        "subtitle": "Aby dostosować TizenTube, wejdź w ustawienia i wybierz Ustawienia TizenTube."
     },
     "sponsorblock": {
         "segments": {
@@ -294,7 +294,7 @@
         "screenOff": "Wyłącz ekran",
         "chapters": {
             "title": "Rozdziały",
-            "enterNudge": "Aby wyświetlć rozdziały, naciśnij przycisk w górę",
+            "enterNudge": "Aby wyświetlić rozdziały, naciśnij przycisk w górę",
             "navNudge": "Poruszaj się między rozdziałami",
             "navNudgeA11y": "Naciskaj przycisk w lewo lub w prawo, aby przechodzić między rozdziałami"
         },
