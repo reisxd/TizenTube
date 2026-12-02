@@ -6,7 +6,7 @@
         "options": {
             "socialMedia": {
                 "title": "Linki do mediów społecznościowych",
-                "qrCodeScanMessage": "Możesz odwiedzić stronę {{name}}, skanując poniższy kod QR.",
+                "qrCodeScanMessage": "Możesz odwiedzić tę stronę, skanując poniższy kod QR.",
                 "announcements": "Ogłoszenia",
                 "group": "Grupa",
                 "website": "Strona internetowa",
@@ -45,7 +45,7 @@
                 "options": {
                     "endScreenCards": "Ukryj karty końcowe",
                     "youThereRenderer": "Powiadomienie o bezczynności",
-                    "paidPromoOverlay": "Włącz informację o płatnej promocji",
+                    "paidPromoOverlay": "Informacje o płatnej promocji",
                     "whosWatching": {
                         "title": "Ekran „Kto ogląda”",
                         "options": {
@@ -58,9 +58,9 @@
                     "hqThumbnails": "Wysoka jakość miniaturek",
                     "longPress": "Włącz funkcje przytrzymania",
                     "shorts": "Włącz Shorts",
-                    "videoPreviews": "Włącz podgląd filmu",
+                    "videoPreviews": "Odtwarzaj podgląd",
                     "ttWelcomeMsg": "Pokaż powitanie TT",
-                    "guestSignInReminder": "Przypomnienie o zalogowaniu się dla gości",
+                    "guestSignInReminder": "Przypomnienie o logowaniu dla gości",
                     "reloadHomeOnStartup": "Odśwież stronę główną przy starcie"
                 }
             },
@@ -69,7 +69,7 @@
                 "options": {
                     "showLocalSubtitle": "Pokaż lokalne napisy",
                     "showHiddenSubtitles": "Pokaż ukryte napisy",
-                    "persistCaptionStyle": "Remember Caption Style"
+                    "persistCaptionStyle": "Pamiętaj styl napisów"
                 }
             },
             "videoPlayer": {
@@ -81,7 +81,7 @@
                         "options": {
                             "enableVPUIPatching": "Włącz modyfikację interfejsu odtwarzacza",
                             "previousNextBtns": "Włącz przyciski Poprzedni i Następny",
-                            "showSuperThxBtn": "Pokaż przycisk Super Podziękowania",
+                            "showSuperThxBtn": "Pokaż przycisk superpodziękowań",
                             "showAIAskBtn": "Pokaż przycisk Zapytaj",
                             "showSpeedCtrlBtn": "Pokaż przycisk kontroli prędkości",
                             "addMPBtn": "Pokaż przycisk miniodtwarzacza",
@@ -90,7 +90,7 @@
                     },
                     "preferredVideoQuality": {
                         "title": "Preferowana jakość obrazu",
-                        "subtitle": "Wybierz preferowaną lub kolejną najlepszą jakość wideo stosowaną po rozpoczęciu odtwarzania"
+                        "subtitle": "Wybierz preferowaną lub najbliższą dostępną jakość przy starcie odtwarzania"
                     },
                     "speedSettings": {
                         "title": "Krok zmiany prędkości",
@@ -100,14 +100,14 @@
                         "title": "Preferowany kodek wideo",
                         "subtitle": "Wybierz preferowany kodek wideo do odtwarzania"
                     },
-                    "afr": "Automatyczna liczba klatek na sekundę (AFR)",
+                    "afr": "Automatyczna liczba klatek (AFR)",
                     "afrPauseDuration": {
                         "title": "Czas pauzy przy automatycznej zmianie klatek",
-                        "subtitle": "Ustaw czas trwania (w sekundach) pauzy odtwarzania wideo podczas dostosowywania liczby klatek na sekundę"
+                        "subtitle": "Ustaw czas pauzy (w sekundach) podczas zmiany liczby klatek"
                     },
                     "codecAny": "Dowolny",
                     "qualityAuto": "Automatyczna",
-                    "hideRelatedVideosPlayer": "Hide Related Videos"
+                    "hideRelatedVideosPlayer": "Ukryj podobne filmy"
                 }
             },
             "time": {
@@ -117,8 +117,8 @@
                 "minutes": "{{count}} min"
             },
             "uiSettings": {
-                "title": "Ustawienia interfejsu użytkownika",
-                "subtitle": "Dostosuj interfejs użytkownika do swoich preferencji",
+                "title": "Interfejs użytkownika",
+                "subtitle": "Dostosuj interfejs do swoich preferencji",
                 "options": {
                     "hideWatchedVideos": {
                         "title": "Ukryj obejrzane filmy",
@@ -141,17 +141,17 @@
                             },
                             "dimmingOpacity": {
                                 "title": "Krycie przyciemnienia",
-                                "subtitle": "Ustaw poziom krycia (nieprzezroczystości) przyciemnienia ekranu"
+                                "subtitle": "Ustaw poziom krycia przyciemnienia ekranu"
                             }
                         }
                     },
                     "disableSidebarContents": {
-                        "title": "Wyłącz zawartość paska bocznego",
+                        "title": "Ukryj elementy paska bocznego",
                         "subtitle": "Wybierz elementy do ukrycia"
                     },
                     "launchToOnStartup": {
                         "title": "Strona startowa",
-                        "subtitle": "Wybierz domyślną stronę, która otwiera się po uruchomieniu TizenTube"
+                        "subtitle": "Wybierz domyślną stronę po uruchomieniu TizenTube"
                     },
                     "categories": {
                         "search": "Szukaj",
@@ -178,24 +178,24 @@
                             "enableClock": "Włącz zegar",
                             "isClock12HourFormat": "Format 12-godzinny",
                             "clockShowSeconds": "Pokaż sekundy",
-                            "clockHideWhenVideoPlaying": "Hide Clock While Video is Playing"
+                            "clockHideWhenVideoPlaying": "Ukryj zegar podczas odtwarzania"
                         }
                     },
-                    "disableEnlargingThumbnails": "Disable Enlarged Thumbnails",
-                    "enableShrinkingThumbnails": "Enable Shrinked Thumbnails",
+                    "disableEnlargingThumbnails": "Wyłącz powiększone miniaturki",
+                    "enableShrinkingThumbnails": "Włącz mniejsze miniaturki",
                     "sortSidebarContents": {
-                        "title": "Sort Sidebar Contents",
-                        "subtitle": "Reorder sidebar contents to your preference",
+                        "title": "Kolejność elementów paska bocznego",
+                        "subtitle": "Zmień kolejność elementów według preferencji",
                         "moveUp": {
-                            "title": "Move Up",
-                            "subtitle": "Move this item up in the sidebar"
+                            "title": "Przenieś do góry",
+                            "subtitle": "Przenieś ten element do góry na pasku bocznym"
                         },
                         "moveDown": {
-                            "title": "Move Down",
-                            "subtitle": "Move this item down in the sidebar"
+                            "title": "Przenieś w dół",
+                            "subtitle": "Przenieś ten element w dół na pasku bocznym"
                         },
-                        "addToSidebar": "Add Channel to Sidebar",
-                        "removeFromSidebar": "Remove Channel from Sidebar"
+                        "addToSidebar": "Dodaj kanał do paska bocznego",
+                        "removeFromSidebar": "Usuń kanał z paska bocznego"
                     }
                 }
             },
@@ -209,7 +209,7 @@
                 },
                 "updateAvailable": {
                     "title": "Dostępna aktualizacja",
-                    "subtitle": "Nowa wersja TizenTube Cobalt jest dostępna: {{latestVersion}}, zainstalowana: {{currentVersion}}"
+                    "subtitle": "Dostępna nowa wersja TizenTube Cobalt: {{latestVersion}} (obecna: {{currentVersion}})"
                 },
                 "releaseDate": "Wydana: {{date}}",
                 "updateNow": {
@@ -221,12 +221,12 @@
                     "subtitle": "Sprawdź dostępność aktualizacji później"
                 },
                 "upToDate": {
-                    "title": "TizenTube jest aktualne",
+                    "title": "TizenTube jest aktualny",
                     "subtitle": "Używasz już najnowszej wersji ({{version}}) TizenTube Cobalt."
                 },
                 "checkFailed": {
-                    "title": "TizenTube update check failed",
-                    "subtitle": "Could not check for updates."
+                    "title": "Błąd aktualizacji TizenTube",
+                    "subtitle": "Nie udało się sprawdzić dostępności aktualizacji."
                 },
                 "downloading": {
                     "title": "Aktualizacja TizenTube",
@@ -241,7 +241,7 @@
         },
         "supportTT": {
             "title": "Wesprzyj TizenTube",
-            "subtitle": "❤️ Okaż wsparcie dla TizenTube i jego rozwoju",
+            "subtitle": "❤️ Okaż wsparcie rozwojowi TizenTube",
             "content": {
                 "1": "Jeśli podoba Ci się TizenTube i chcesz pomóc w jego rozwoju, oto co możesz zrobić:",
                 "2": "1. Oznacz repozytorium na GitHubie gwiazdką, aby zwiększyć jego widoczność.",
@@ -254,7 +254,7 @@
     },
     "welcomeMsg": {
         "title": "Witaj w TizenTube",
-        "subtitle": "Aby przejść do ustawień, wejdź w ustawienia i wybierz Ustawienia TizenTube."
+        "subtitle": "Aby dostosować TizenTube, wejdź w ustawienia i wybierz Ustawienia TizenTube."
     },
     "sponsorblock": {
         "segments": {
@@ -287,46 +287,46 @@
         "next": "Następny",
         "withTizenTube": "Za pomocą TizenTube",
         "share": {
-            "title": "Share",
-            "button": "Share",
-            "qrCodeScanMessage": "Scan the QR code below to share this video."
+            "title": "Udostępnianie",
+            "button": "Udostępnij",
+            "qrCodeScanMessage": "Aby udostępnić film, zeskanuj poniższy kod QR"
         },
-        "screenOff": "Turn off screen",
+        "screenOff": "Wyłącz ekran",
         "chapters": {
-            "title": "Chapters",
-            "enterNudge": "To view chapters, press the up arrow button",
-            "navNudge": "Navigate between chapters",
-            "navNudgeA11y": "Press the left or right arrow button to navigate between chapters"
+            "title": "Rozdziały",
+            "enterNudge": "Aby wyświetlić rozdziały, naciśnij przycisk w górę",
+            "navNudge": "Poruszaj się między rozdziałami",
+            "navNudgeA11y": "Naciskaj przycisk w lewo lub w prawo, aby przechodzić między rozdziałami"
         },
         "queue": {
-            "title": "Queued Videos",
-            "clear": "Clear Queue"
+            "title": "W kolejce",
+            "clear": "Wyczyść kolejkę"
         },
         "subtitles": {
-            "otherLanguages": "Other Languages"
+            "otherLanguages": "Inne języki"
         }
     },
     "toasts": {
         "videoAddedToQueue": "Dodano film do kolejki",
         "videoQueueCleared": "Kolejka została wyczyszczona.",
         "sidebarContentsUpdated": {
-            "title": "Sidebar Contents Updated",
-            "subtitle": "The sidebar contents have been updated."
+            "title": "Zaktualizowano",
+            "subtitle": "Zawartość paska bocznego"
         },
-        "feedbackSent": "Feedback sent."
+        "feedbackSent": "Przesłano opinię."
     },
     "videoMenu": {
-        "notInterested": "Not interested",
-        "dontRecommendChannel": "Don't recommend channel",
-        "play": "Play",
-        "saveToWatchLater": "Save to Watch Later",
-        "removeFromWatchLater": "Remove from Watch Later",
-        "saveToPlaylist": "Save to Playlist",
-        "addToQueue": "Add to Queue",
-        "goToChannel": "Go To Channel",
-        "videoOptions": "Video options"
+        "notInterested": "Nie interesuje mnie to",
+        "dontRecommendChannel": "Nie polecaj kanału",
+        "play": "Odtwórz",
+        "saveToWatchLater": "Zapisz na liście Do obejrzenia",
+        "removeFromWatchLater": "Usuń z listy Do obejrzenia",
+        "saveToPlaylist": "Zapisz na playliście",
+        "addToQueue": "Dodaj do kolejki",
+        "goToChannel": "Przejdź do kanału",
+        "videoOptions": "Opcje filmu"
     },
     "common": {
-        "back": "Back"
+        "back": "Wróć"
     }
 }
