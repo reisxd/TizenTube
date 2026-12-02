@@ -60,7 +60,7 @@
                     "shorts": "Włącz Shorts",
                     "videoPreviews": "Odtwarzaj podgląd",
                     "ttWelcomeMsg": "Pokaż powitanie TT",
-                    "guestSignInReminder": "Przypomnienie o zalogowaniu się dla gości",
+                    "guestSignInReminder": "Przypomnienie o logowaniu dla gości",
                     "reloadHomeOnStartup": "Odśwież stronę główną przy starcie"
                 }
             },
@@ -90,7 +90,7 @@
                     },
                     "preferredVideoQuality": {
                         "title": "Preferowana jakość obrazu",
-                        "subtitle": "Wybierz preferowaną lub kolejną najlepszą jakość wideo stosowaną po rozpoczęciu odtwarzania"
+                        "subtitle": "Wybierz preferowaną lub najbliższą dostępną jakość przy starcie odtwarzania"
                     },
                     "speedSettings": {
                         "title": "Krok zmiany prędkości",
@@ -100,10 +100,10 @@
                         "title": "Preferowany kodek wideo",
                         "subtitle": "Wybierz preferowany kodek wideo do odtwarzania"
                     },
-                    "afr": "Automatyczna liczba klatek na sekundę (AFR)",
+                    "afr": "Automatyczna liczba klatek (AFR)",
                     "afrPauseDuration": {
                         "title": "Czas pauzy przy automatycznej zmianie klatek",
-                        "subtitle": "Ustaw czas trwania (w sekundach) pauzy odtwarzania wideo podczas dostosowywania liczby klatek na sekundę"
+                        "subtitle": "Ustaw czas pauzy (w sekundach) podczas zmiany liczby klatek"
                     },
                     "codecAny": "Dowolny",
                     "qualityAuto": "Automatyczna",
@@ -118,7 +118,7 @@
             },
             "uiSettings": {
                 "title": "Interfejs użytkownika",
-                "subtitle": "Dostosuj interfejs użytkownika do swoich preferencji",
+                "subtitle": "Dostosuj interfejs do swoich preferencji",
                 "options": {
                     "hideWatchedVideos": {
                         "title": "Ukryj obejrzane filmy",
@@ -141,7 +141,7 @@
                             },
                             "dimmingOpacity": {
                                 "title": "Krycie przyciemnienia",
-                                "subtitle": "Ustaw poziom krycia (nieprzezroczystości) przyciemnienia ekranu"
+                                "subtitle": "Ustaw poziom krycia przyciemnienia ekranu"
                             }
                         }
                     },
@@ -151,7 +151,7 @@
                     },
                     "launchToOnStartup": {
                         "title": "Strona startowa",
-                        "subtitle": "Wybierz domyślną stronę, która otwiera się po uruchomieniu TizenTube"
+                        "subtitle": "Wybierz domyślną stronę po uruchomieniu TizenTube"
                     },
                     "categories": {
                         "search": "Szukaj",
@@ -209,7 +209,7 @@
                 },
                 "updateAvailable": {
                     "title": "Dostępna aktualizacja",
-                    "subtitle": "Nowa wersja TizenTube Cobalt jest dostępna: {{latestVersion}}, zainstalowana: {{currentVersion}}"
+                    "subtitle": "Dostępna nowa wersja TizenTube Cobalt: {{latestVersion}} (obecna: {{currentVersion}})"
                 },
                 "releaseDate": "Wydana: {{date}}",
                 "updateNow": {
