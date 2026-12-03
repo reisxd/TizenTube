@@ -38,3 +38,4 @@ If you've installed TizenTube Cobalt and you get "A network error has occured" w
 - Your TV is running Tizen 5.5 or earlier, which doesn't support TizenTube Cobalt. In this case, you can try using the TizenTubeOld.wgt version of TizenTube, which is compatible with older Tizen versions.
 - You're not connected to the internet.
 - In the case of a cold boot, the TizenTube proxy server may take a few seconds to start. Wait for a few seconds and try again.
+[Timed watch sessions](watch-sessions.md)

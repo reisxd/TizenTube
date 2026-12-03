@@ -1,3 +1,5 @@
+import { remainingSessionSeconds } from './watchSession.js';
+import { filterSessionCards } from './watchSessionCards.js';
 import { configRead } from '../config.js';
 import Chapters from '../ui/chapters.js';
 import resolveCommand from '../resolveCommand.js';
@@ -19,6 +21,12 @@ const origParse = JSON.parse;
 JSON.parse = function () {
   const r = origParse.apply(this, arguments);
   try {
+    const remaining = remainingSessionSeconds();
+    if (remaining !== null && r) {
+      for (const cards of [r.contents, r.continuationContents, r.onResponseReceivedActions, r.onResponseReceivedEndpoints]) {
+        filterSessionCards(cards, remaining);
+      }
+    }
     const adBlockEnabled = configRead('enableAdBlock');
     const signinReminderEnabled = configRead('enableSigninReminder');
 
