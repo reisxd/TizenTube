@@ -20,7 +20,11 @@ let observer;
 let heldKey;
 
 function clock(timestamp) {
-    return new Date(timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const date = new Date(timestamp);
+    const hours = date.getHours();
+    const mm = String(date.getMinutes()).padStart(2, '0');
+    if (configRead('isClock12HourFormat')) return (hours % 12 || 12) + ':' + mm + (hours < 12 ? ' AM' : ' PM');
+    return String(hours).padStart(2, '0') + ':' + mm;
 }
 
 const pillStyle = 'background-color:#123d51;color:#e9fffa;border-radius:2rem;padding:.6rem 1.3rem;';
@@ -34,6 +38,9 @@ function openScreen(done) {
         'display:flex;align-items:center;justify-content:center;text-align:center;color:#082d45;' +
         (done ? 'background-color:#f5d19d;background-image:radial-gradient(ellipse at 28% 18%,#fff0bc,#df9d82);'
             : 'background-color:#84dedc;background-image:radial-gradient(ellipse at 75% 20%,#c8fadc,#5bb6db);');
+    // Samsung Cobalt lays out absolute elements with auto height at their content height.
+    screen.style.width = window.innerWidth + 'px';
+    screen.style.height = window.innerHeight + 'px';
     screen.tabIndex = -1;
     screen.setAttribute('role', 'dialog');
     screen.setAttribute('aria-labelledby', 'tt-session-heading');
