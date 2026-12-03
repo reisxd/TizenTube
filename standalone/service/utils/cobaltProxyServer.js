@@ -193,6 +193,12 @@ function startServer() {
     }
 
     const proxyServer = http.createServer((request, response) => {
+        if (request.url === '/tizentube/ready' && request.method === 'GET') {
+            response.writeHead(200, { 'Content-Type': 'text/plain', 'Access-Control-Allow-Origin': '*' });
+            response.end('TizenTube proxy ready');
+            return;
+        }
+
         const targetUrl = url.parse(request.url);
 
         const targetRequest = http.request({
