@@ -1,5 +1,5 @@
 .tt-session {
-    position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 2147483647;
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 99999;
     display: flex; align-items: center; justify-content: center; text-align: center;
     color: #082d45; background: #84dedc;
     background: radial-gradient(ellipse at 75% 20%, #c8fadc, #83e2df 47%, #5bb6db);

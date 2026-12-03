@@ -25,7 +25,7 @@ function clock(timestamp) {
 }
 
 function openScreen(done) {
-    if (screen) screen.parentNode.removeChild(screen);
+    if (screen?.parentNode) screen.parentNode.removeChild(screen);
     screen = document.createElement('div');
     screen.className = 'tt-session' + (done ? ' tt-session-done' : '');
     screen.tabIndex = -1;
@@ -78,7 +78,9 @@ export function remainingSessionSeconds() {
 function refreshCards() {
     if (!deadline || screen) return;
     const remaining = (deadline - Date.now()) / 1000;
-    for (const card of document.querySelectorAll(cardSelector)) {
+    const cards = document.querySelectorAll(cardSelector);
+    for (let i = 0; i < cards.length; i++) {
+        const card = cards[i];
         // Tiles also represent channels and playlists. Keep navigation available.
         const model = card.data || card.__data?.data;
         const modelDuration = modelSeconds(model);
@@ -97,10 +99,12 @@ function guardMedia(video) {
 }
 
 function tick() {
+    if (screen && !screen.parentNode) document.body.appendChild(screen);
     if (deadline && Date.now() >= deadline && !screen) openScreen(true);
     if (!deadline && screen) updatePicker();
     refreshCards();
-    for (const video of document.querySelectorAll('video')) guardMedia(video);
+    const videos = document.querySelectorAll('video');
+    for (let i = 0; i < videos.length; i++) guardMedia(videos[i]);
 }
 
 function onMedia(event) {
@@ -171,9 +175,10 @@ function disable() {
     document.removeEventListener('visibilitychange', tick);
     ['keydown', 'keyup', 'click'].forEach(type => window.removeEventListener(type, onInput, true));
     ['play', 'playing', 'loadedmetadata', 'seeked', 'ratechange'].forEach(type => document.removeEventListener(type, onMedia, true));
-    if (screen) screen.parentNode.removeChild(screen);
+    if (screen?.parentNode) screen.parentNode.removeChild(screen);
     screen = null;
-    for (const card of document.querySelectorAll('.' + blocked)) card.classList.remove(blocked);
+    const cards = document.querySelectorAll('.' + blocked);
+    for (let i = 0; i < cards.length; i++) cards[i].classList.remove(blocked);
 }
 
 configChangeEmitter.addEventListener('configChange', ({ detail }) => {
