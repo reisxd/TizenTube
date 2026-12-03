@@ -60,6 +60,9 @@ jobs:
         working-directory: standalone
         run: |
           mkdir release
+          tizenjs build . -t wgt -o release/TizenTubeCobaltLoopback.wgt --author "${GITHUB_WORKSPACE}/TizenTube-author.p12" --authorPwd '${{ secrets.TIZEN_AUTHOR_KEY_PW }}' -p public --ignore node_modules,/.*\.wgt$/,/userwidget/,/release/
+          trap 'git restore -- config.xml index.html' EXIT
+          node prepare-wifi-launcher.js
           tizenjs build . -t wgt -o release/TizenTubeCobalt.wgt --author "${GITHUB_WORKSPACE}/TizenTube-author.p12" --authorPwd '${{ secrets.TIZEN_AUTHOR_KEY_PW }}' -p public --ignore node_modules,/.*\.wgt$/,/userwidget/,/release/
 
       - name: Change config.xml to use http://tizentube:8101 as the proxy server for Cobalt
