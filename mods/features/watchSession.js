@@ -26,17 +26,32 @@ function clock(timestamp) {
 
 function openScreen(done) {
     if (screen) screen.parentNode.removeChild(screen);
-    screen = document.createElement('section');
+    screen = document.createElement('div');
     screen.className = 'tt-session' + (done ? ' tt-session-done' : '');
     screen.tabIndex = -1;
     screen.setAttribute('role', 'dialog');
     screen.setAttribute('aria-labelledby', 'tt-session-heading');
-    screen.innerHTML = '<div class="tt-session-content"><h1 id="tt-session-heading"></h1>' +
-        (done ? '<p></p>' : '<div class="tt-session-row"><span></span><strong></strong><span></span></div>') +
-        '<div class="tt-session-controls"></div></div>';
-    screen.querySelector('h1').textContent = t(done ? 'watchSession.done' : 'watchSession.choose');
-    screen.querySelector('.tt-session-controls').textContent = t(done ? 'watchSession.exit' : 'watchSession.controls');
-    if (done) screen.querySelector('p').textContent = t('watchSession.invitation');
+    const content = document.createElement('div');
+    content.className = 'tt-session-content';
+    screen.appendChild(content);
+    const title = document.createElement('h1');
+    title.id = 'tt-session-heading';
+    title.textContent = t(done ? 'watchSession.done' : 'watchSession.choose');
+    content.appendChild(title);
+    if (done) {
+        const invitation = document.createElement('p');
+        invitation.textContent = t('watchSession.invitation');
+        content.appendChild(invitation);
+    } else {
+        const row = document.createElement('div');
+        row.className = 'tt-session-row';
+        for (const tag of ['span', 'strong', 'span']) row.appendChild(document.createElement(tag));
+        content.appendChild(row);
+    }
+    const controls = document.createElement('div');
+    controls.className = 'tt-session-controls';
+    controls.textContent = t(done ? 'watchSession.exit' : 'watchSession.controls');
+    content.appendChild(controls);
     document.body.appendChild(screen);
     screen.focus();
     if (!done) updatePicker();
@@ -132,8 +147,8 @@ function enable() {
         const style = document.createElement('style');
         style.id = 'tt-session-style';
         const nonce = document.querySelector('style[nonce]');
-        if (nonce) style.setAttribute('nonce', nonce.nonce || nonce.getAttribute('nonce'));
-        style.textContent = css;
+        if (nonce) nonce.textContent += css;
+        else style.textContent = css;
         document.head.appendChild(style);
     }
     openScreen(false);
