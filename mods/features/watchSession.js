@@ -2,7 +2,6 @@ import { t } from 'i18next';
 import { configRead, configChangeEmitter } from '../config.js';
 import resolveCommand from '../resolveCommand.js';
 import { durationSeconds, modelSeconds } from './watchSessionCards.js';
-import css from '../ui/watchSession.css';
 
 const cardSelector = [
     'ytlr-tile', 'ytlr-tile-renderer', 'ytlr-video-renderer',
@@ -24,31 +23,57 @@ function clock(timestamp) {
     return new Date(timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 }
 
+const pillStyle = 'background-color:#123d51;color:#e9fffa;border-radius:2rem;padding:.6rem 1.3rem;';
+const arrowStyle = 'display:block;font-size:1.2rem;color:#267989;';
+
 function openScreen(done) {
     if (screen?.parentNode) screen.parentNode.removeChild(screen);
     screen = document.createElement('div');
     screen.className = 'tt-session' + (done ? ' tt-session-done' : '');
+    screen.style.cssText = 'position:absolute;top:0;left:0;right:0;bottom:0;z-index:99999;' +
+        'display:flex;align-items:center;justify-content:center;text-align:center;color:#082d45;' +
+        (done ? 'background-color:#f5d19d;background-image:radial-gradient(ellipse at 28% 18%,#fff0bc,#df9d82);'
+            : 'background-color:#84dedc;background-image:radial-gradient(ellipse at 75% 20%,#c8fadc,#5bb6db);');
     screen.tabIndex = -1;
     screen.setAttribute('role', 'dialog');
     screen.setAttribute('aria-labelledby', 'tt-session-heading');
     const content = document.createElement('div');
+    content.style.width = '86%';
     content.className = 'tt-session-content';
     screen.appendChild(content);
     const title = document.createElement('h1');
+    title.style.cssText = 'margin:0 0 2rem;font-size:3.4rem;font-weight:600;';
     title.id = 'tt-session-heading';
     title.textContent = t(done ? 'watchSession.done' : 'watchSession.choose');
     content.appendChild(title);
     if (done) {
         const invitation = document.createElement('p');
+        invitation.style.cssText = 'max-width:26em;margin:0 auto;font-size:1.6rem;';
         invitation.textContent = t('watchSession.invitation');
         content.appendChild(invitation);
     } else {
         const row = document.createElement('div');
         row.className = 'tt-session-row';
-        for (const tag of ['span', 'strong', 'span']) row.appendChild(document.createElement(tag));
+        row.style.cssText = 'display:flex;justify-content:space-around;align-items:center;';
+        const start = document.createElement('span');
+        start.style.cssText = pillStyle;
+        const dial = document.createElement('div');
+        dial.style.cssText = 'background-color:#cef8ed;padding:.5rem 1.5rem;border-radius:1rem;font-size:3rem;';
+        const up = document.createElement('div');
+        up.style.cssText = arrowStyle;
+        up.textContent = '▴';
+        const down = up.cloneNode(false);
+        down.textContent = '▾';
+        dial.appendChild(up);
+        dial.appendChild(document.createElement('strong'));
+        dial.appendChild(down);
+        row.appendChild(start);
+        row.appendChild(dial);
+        row.appendChild(start.cloneNode(false));
         content.appendChild(row);
     }
     const controls = document.createElement('div');
+    controls.style.cssText = pillStyle + 'display:inline-block;margin-top:2rem;';
     controls.className = 'tt-session-controls';
     controls.textContent = t(done ? 'watchSession.exit' : 'watchSession.controls');
     content.appendChild(controls);
@@ -87,7 +112,14 @@ function refreshCards() {
         const video = modelDuration !== null || card.querySelector(badgeSelector) || model?.onSelectCommand?.watchEndpoint ||
             model?.contentType === 'LOCKUP_CONTENT_TYPE_VIDEO' || card.querySelector('a[href*="watch?v="]') ||
             card.tagName.toLowerCase().includes('video-renderer');
-        card.classList.toggle(blocked, !!video && Math.min(cardSeconds(card), modelDuration ?? Infinity) > remaining);
+        const unavailable = !!video && Math.min(cardSeconds(card), modelDuration ?? Infinity) > remaining;
+        if (unavailable && !card.classList.contains(blocked)) {
+            card.classList.add(blocked);
+            card.style.setProperty('opacity', '0.28', 'important');
+        } else if (!unavailable && card.classList.contains(blocked)) {
+            card.classList.remove(blocked);
+            card.style.removeProperty('opacity');
+        }
     }
 }
 
@@ -126,7 +158,8 @@ function onInput(event) {
     } else if (!screen) {
         if (event.type !== 'click' && key !== 13) return;
         refreshCards();
-        if (!selectionBlocked(event.target) && !selectionBlocked(document.activeElement)) return;
+        const focusedTile = event.type === 'click' ? null : document.querySelector('.' + blocked + '.zylon-focus');
+        if (!focusedTile && !selectionBlocked(event.target) && !selectionBlocked(document.activeElement)) return;
     }
     event.preventDefault();
     event.stopImmediatePropagation();
@@ -147,14 +180,6 @@ function onInput(event) {
 
 function enable() {
     if (interval) return;
-    if (!document.getElementById('tt-session-style')) {
-        const style = document.createElement('style');
-        style.id = 'tt-session-style';
-        const nonce = document.querySelector('style[nonce]');
-        if (nonce) nonce.textContent += css;
-        else style.textContent = css;
-        document.head.appendChild(style);
-    }
     openScreen(false);
     ['keydown', 'keyup', 'click'].forEach(type => window.addEventListener(type, onInput, true));
     ['play', 'playing', 'loadedmetadata', 'seeked', 'ratechange'].forEach(type => document.addEventListener(type, onMedia, true));
@@ -178,7 +203,10 @@ function disable() {
     if (screen?.parentNode) screen.parentNode.removeChild(screen);
     screen = null;
     const cards = document.querySelectorAll('.' + blocked);
-    for (let i = 0; i < cards.length; i++) cards[i].classList.remove(blocked);
+    for (let i = 0; i < cards.length; i++) {
+        cards[i].classList.remove(blocked);
+        cards[i].style.removeProperty('opacity');
+    }
 }
 
 configChangeEmitter.addEventListener('configChange', ({ detail }) => {
