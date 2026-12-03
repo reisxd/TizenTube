@@ -173,6 +173,10 @@ function onInput(event) {
     if (!screen || event.type !== 'keydown') return;
     heldKey = key;
     if (key === 27 || key === 10009 || (key === 13 && deadline)) {
+        // Samsung suspends Cobalt on EXIT_APP and resumes the same document.
+        // Prepare the next session before handing control back to the TV.
+        deadline = 0;
+        openScreen(false);
         resolveCommand({ signalAction: { signal: 'EXIT_APP' } });
     } else if (key === 38 || key === 40) {
         minutes = Math.max(10, Math.min(1440, minutes + (key === 38 ? 10 : -10)));

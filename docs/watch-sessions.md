@@ -3,7 +3,8 @@
 Open TizenTube settings and enable **Timed watch sessions**. Use Up and Down to
 pick a duration in ten-minute steps, then press OK. The finish time includes
 browsing, pauses and time spent in the background. The setting survives a
-restart. A fresh app page asks for a new duration. Back on the picker exits
+restart. A fresh app page asks for a new duration. Leaving the finish screen
+also prepares a fresh picker for TVs that suspend and resume YouTube. Back on the picker exits
 YouTube. To disable the feature, open settings during a session.
 
 New shelves omit recognized videos that exceed the remaining time, including
