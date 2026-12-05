@@ -80,8 +80,14 @@ function startServer() {
         clientSocket.on('error', () => targetSocket.destroy());
     }
 
-    const ytCertWWW = createHostCertificate('www.youtube.com');
-    const ytCert = createHostCertificate('youtube.com');
+    const hostCertificates = {};
+
+    function getHostCertificate(hostname) {
+        if (!hostCertificates[hostname]) {
+            hostCertificates[hostname] = createHostCertificate(hostname);
+        }
+        return hostCertificates[hostname];
+    }
 
     function mitm(hostname, port, clientSocket, initialData) {
         clientSocket.write(
@@ -89,7 +95,7 @@ function startServer() {
         );
 
         const tlsServer = new tls.Server(
-            hostname === 'www.youtube.com' ? ytCertWWW : ytCert
+            getHostCertificate(hostname === 'www.youtube.com' ? 'www.youtube.com' : 'youtube.com')
         );
 
         tlsServer.on('secureConnection', clientTlsSocket => {
@@ -236,7 +242,7 @@ function startServer() {
         );
     });
 
-    proxyServer.listen(proxyPort, '0.0.0.0');
+    proxyServer.listen(proxyPort, '0.0.0.0', () => getHostCertificate('www.youtube.com'));
 }
 
 module.exports = startServer;
