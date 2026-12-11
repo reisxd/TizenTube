@@ -43,20 +43,60 @@ function canConnectToDaemon() {
 
 function startDebugger(args) {
     return canConnectToDaemon().then(res => {
-        if (!res.canConnectToDaemon) return false;
-        const client = adbhost.createConnection({ host: '127.0.0.1', port: 26101 });
+        if (!res.canConnectToDaemon || isConnecting) return false;
+        isConnecting = true;
 
-        client._stream.on('connect', () => {
+        const client = adbhost.createConnection({ host: '127.0.0.1', port: 26101 });
+        const socket = client._stream;
+        let shell = null;
+        let reply = '';
+        let inspectorPort = 0;
+        let closing = false;
+        let forceClose = null;
+        // Bound the SDB session: sdbd accepts one connection at a time, so a
+        // session left open blocks every other SDB client (e.g. installers).
+        let timeout = setTimeout(closeSdb, 8000);
+
+        function closeSdb() {
+            if (closing) return;
+            closing = true;
+            clearTimeout(timeout);
+            if (!inspectorPort) isConnecting = false;
+            if (socket.destroyed || !socket.writable) {
+                socket.destroy();
+                return;
+            }
+            // Close the logical SDB stream before ending the TCP connection.
+            if (shell && shell.remoteId() > 0) {
+                const closeCommand = Buffer.from('CLSE').readUInt32LE(0);
+                client._writePacket(closeCommand, shell.localId(), shell.remoteId());
+            }
+            forceClose = setTimeout(() => socket.destroy(), 500);
+            socket.end();
+        }
+
+        socket.once('error', () => socket.destroy());
+        socket.once('close', () => {
+            clearTimeout(timeout);
+            clearTimeout(forceClose);
+            if (!inspectorPort) isConnecting = false;
+        });
+        socket.once('connect', () => {
             const packageId = tizen.application.getAppInfo().packageId;
-            isConnecting = true;
-            const shellCmd = client.createStream(`shell:0 debug ${packageId}.TizenTubeStandalone${isTizen3 ? ' 0' : ''}`);
-            shellCmd.on('data', (data) => {
-                const dataString = data.toString();
-                if (dataString.includes('debug')) {
-                    const port = Number(dataString.substr(dataString.indexOf(':') + 1, 6).replace(' ', ''));
-                    connectToDebugger(res.ip, port, args);
-                    setTimeout(() => client._stream.end(), 1000);
-                }
+            shell = client.createStream(`shell:0 debug ${packageId}.TizenTubeStandalone${isTizen3 ? ' 0' : ''}`);
+            shell.once('error', closeSdb);
+            shell.on('data', (data) => {
+                if (closing || inspectorPort) return;
+                // The reply may arrive in pieces; wait for a complete port number.
+                reply = (reply + data.toString()).slice(-4096);
+                const match = /port\s*:\s*(\d{1,5})\b/i.exec(reply);
+                if (!match || Number(match[1]) < 1 || Number(match[1]) > 65535) return;
+
+                inspectorPort = Number(match[1]);
+                connectToDebugger(res.ip, inspectorPort, args);
+                clearTimeout(timeout);
+                // Give the inspector a moment to attach, then release SDB.
+                timeout = setTimeout(closeSdb, 1000);
             });
         });
 
