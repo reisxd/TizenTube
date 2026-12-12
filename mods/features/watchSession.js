@@ -112,10 +112,8 @@ function updatePicker() {
     screen.querySelector('strong').textContent = t('watchSession.minutes', { count: minutes });
 }
 
-export function remainingSessionSeconds() {
-    return deadline ? Math.max(0, (deadline - Date.now()) / 1000) : null;
-}
-
+// Keep YouTube's shelves and continuation pages intact. Removing every tile
+// from a page can leave the row showing loading placeholders indefinitely.
 function refreshCards() {
     if (!deadline || screen) return;
     const remaining = (deadline - Date.now()) / 1000;

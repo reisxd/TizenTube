@@ -7,11 +7,10 @@ restart. A fresh app page asks for a new duration. Leaving the finish screen
 also prepares a fresh picker for TVs that suspend and resume YouTube. Back on the picker exits
 YouTube. To disable the feature, open settings during a session.
 
-New shelves omit recognized videos that exceed the remaining time, including
-live or unlabelled videos whose length cannot be established. Already loaded
-video tiles dim when their runtime exceeds the time left or they are marked live.
-While a tile is loading, a quality badge alone leaves it selectable. The timer
-rechecks it as badges appear. Channels and other navigation
+YouTube loads full rows and subsequent pages even when no video fits.
+Once rendered, videos that exceed the remaining time and live streams dim
+and cannot be selected. A quality badge alone leaves a tile selectable.
+The timer rechecks it as badges appear. Channels and other navigation
 tiles remain available. Playback also checks remaining media time at the
 current playback rate, including after a seek. At the deadline playback pauses
 and a full-screen invitation replaces the player. OK or Back exits YouTube.
@@ -20,8 +19,8 @@ and a full-screen invitation replaces the player. OK or Back exits YouTube.
 
 The toggle uses the normal config store and settings menu. English strings live
 in the i18next resources and provide the fallback for other languages.
-The existing response parser passes shelf and continuation data through
-watchSessionCards.js. watchSession.js owns the in-memory deadline, remote
+watchSessionCards.js reads durations from rendered tiles and their models.
+watchSession.js owns the in-memory deadline, remote
 events, rendered tile state and media checks. New YouTube tile formats may need
 an adapter in both the model and DOM paths.
 
@@ -34,6 +33,7 @@ From the repository root run:
 On a TV, enable the setting, choose ten minutes and confirm the finish clock.
 Compare a short upload, a longer upload, a live stream and a channel link on
 Home and Search. Check a freshly fetched shelf and one already on screen.
-Try OK on a dimmed tile and try a long video through autoplay. Pause and
-resume across the deadline. Check the finish screen, exit with OK, and relaunch
+Near the deadline, scroll past a row of long videos and check that the next
+page still loads. Try OK on a dimmed tile and try a long video through autoplay.
+Pause and resume across the deadline. Check the finish screen, exit with OK, and relaunch
 to confirm the picker returns. Disable the setting and verify ordinary browsing.

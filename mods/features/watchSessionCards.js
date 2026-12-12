@@ -1,4 +1,3 @@
-// Shared by freshly fetched shelves and already-rendered tiles.
 export function durationSeconds(text) {
     if (typeof text !== 'string') return Infinity;
     text = text.replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '').trim().replace(/\s*:\s*/g, ':');
@@ -6,7 +5,7 @@ export function durationSeconds(text) {
     return text.split(':').reduce((total, part) => total * 60 + Number(part), 0);
 }
 
-export function modelSeconds(model) {
+function modelSeconds(model) {
     if (!model) return null;
     const command = model.onSelectCommand || model.navigationEndpoint;
     if (!command?.watchEndpoint && !command?.reelWatchEndpoint &&
@@ -19,15 +18,23 @@ export function modelSeconds(model) {
         model.contentImage?.thumbnailViewModel?.overlays]) {
         for (const overlay of overlays || []) {
             const status = overlay.thumbnailOverlayTimeStatusRenderer;
-            const seconds = durationSeconds(badgeText(status?.text));
+            const label = badgeText(status?.text);
+            if (status?.style === 'LIVE' || isLiveLabel(label)) return Infinity;
+            const seconds = durationSeconds(label);
             if (Number.isFinite(seconds)) return seconds;
             for (const badge of overlay.thumbnailOverlayBadgeViewModel?.thumbnailBadges || []) {
-                const duration = durationSeconds(badgeText(badge.thumbnailBadgeViewModel?.text));
+                const text = badgeText(badge.thumbnailBadgeViewModel?.text);
+                if (isLiveLabel(text)) return Infinity;
+                const duration = durationSeconds(text);
                 if (Number.isFinite(duration)) return duration;
             }
         }
     }
-    return Infinity;
+    return null;
+}
+
+function isLiveLabel(text) {
+    return typeof text === 'string' && /^(live|direkte)$/i.test(text.trim());
 }
 
 function badgeText(value) {
@@ -48,25 +55,9 @@ export function cardExceedsSession(card, remaining) {
         const label = badges[i].textContent.trim();
         const duration = durationSeconds(label);
         if (Number.isFinite(duration)) return Math.min(duration, seconds ?? Infinity) > remaining;
-        if (/^(live|direkte)$/i.test(label)) live = true;
+        if (isLiveLabel(label)) live = true;
     }
     // A partially rendered tile may have only a quality badge. Recheck on the next refresh.
-    if (Number.isFinite(seconds)) return seconds > remaining;
+    if (seconds !== null) return seconds > remaining;
     return live || !!model?.isLive || !!model?.isLiveNow;
-}
-
-export function filterSessionCards(node, remaining) {
-    if (!node || typeof node !== 'object') return;
-    if (Array.isArray(node)) {
-        for (let i = node.length - 1; i >= 0; i--) {
-            const item = node[i];
-            const model = item?.tileRenderer || item?.lockupViewModel || item?.videoRenderer || item?.compactVideoRenderer;
-            if (model) {
-                const seconds = modelSeconds(model);
-                if (seconds !== null && seconds > remaining) node.splice(i, 1);
-            } else filterSessionCards(item, remaining);
-        }
-    } else {
-        for (const key of Object.keys(node)) filterSessionCards(node[key], remaining);
-    }
 }
