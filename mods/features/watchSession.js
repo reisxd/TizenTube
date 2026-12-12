@@ -1,15 +1,11 @@
 import { t } from 'i18next';
 import { configRead, configChangeEmitter } from '../config.js';
 import resolveCommand from '../resolveCommand.js';
-import { durationSeconds, modelSeconds } from './watchSessionCards.js';
+import { cardExceedsSession } from './watchSessionCards.js';
 
 const cardSelector = [
     'ytlr-tile', 'ytlr-tile-renderer', 'ytlr-video-renderer',
     'ytlr-compact-video-renderer', 'yt-lockup-view-model', 'ytlr-lockup-view-model'
-].join(',');
-const badgeSelector = [
-    'ytlr-thumbnail-overlay-time-status-renderer', 'yt-thumbnail-badge-view-model',
-    '[class*="duration"]', '[class*="time-status"]'
 ].join(',');
 const blocked = 'tt-session-blocked';
 let deadline = 0;
@@ -97,12 +93,6 @@ function updatePicker() {
     screen.querySelector('strong').textContent = t('watchSession.minutes', { count: minutes });
 }
 
-function cardSeconds(card) {
-    const badge = card.querySelector(badgeSelector);
-    const label = badge ? badge.textContent.trim() : '';
-    return durationSeconds(label);
-}
-
 export function remainingSessionSeconds() {
     return deadline ? Math.max(0, (deadline - Date.now()) / 1000) : null;
 }
@@ -114,12 +104,7 @@ function refreshCards() {
     for (let i = 0; i < cards.length; i++) {
         const card = cards[i];
         // Tiles also represent channels and playlists. Keep navigation available.
-        const model = card.data || card.__data?.data;
-        const modelDuration = modelSeconds(model);
-        const video = modelDuration !== null || card.querySelector(badgeSelector) || model?.onSelectCommand?.watchEndpoint ||
-            model?.contentType === 'LOCKUP_CONTENT_TYPE_VIDEO' || card.querySelector('a[href*="watch?v="]') ||
-            card.tagName.toLowerCase().includes('video-renderer');
-        const unavailable = !!video && Math.min(cardSeconds(card), modelDuration ?? Infinity) > remaining;
+        const unavailable = cardExceedsSession(card, remaining);
         if (unavailable && !card.classList.contains(blocked)) {
             card.classList.add(blocked);
             card.style.setProperty('opacity', '0.28', 'important');

@@ -9,7 +9,9 @@ YouTube. To disable the feature, open settings during a session.
 
 New shelves omit recognized videos that exceed the remaining time, including
 live or unlabelled videos whose length cannot be established. Already loaded
-video tiles dim as the deadline approaches. Channels and other navigation
+video tiles dim when their runtime exceeds the time left or they are marked live.
+While a tile is loading, a quality badge alone leaves it selectable. The timer
+rechecks it as badges appear. Channels and other navigation
 tiles remain available. Playback also checks remaining media time at the
 current playback rate, including after a seek. At the deadline playback pauses
 and a full-screen invitation replaces the player. OK or Back exits YouTube.
