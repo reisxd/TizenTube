@@ -9,11 +9,6 @@ const qrcodes = {};
 export default function modernUI(update, parameters) {
     const settings = [
         {
-            name: t('watchSession.setting'),
-            icon: 'TIMER',
-            value: 'enableWatchSessions'
-        },
-        {
             name: t('settings.supportTT.title'),
             icon: 'MONEY_HEART',
             value: null,
@@ -207,6 +202,11 @@ export default function modernUI(update, parameters) {
                     value: 'enableSponsorBlockToasts'
                 }
             ]
+        },
+        {
+            name: t('watchSession.setting'),
+            icon: 'TIMER',
+            value: 'enableWatchSessions'
         },
         {
             name: t('settings.options.dearrow.title'),
