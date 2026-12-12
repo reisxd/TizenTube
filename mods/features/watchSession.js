@@ -33,7 +33,8 @@ function pickerElement(parent, tag, style, text) {
 }
 
 function addPicker(content) {
-    const row = pickerElement(content, 'div', 'display:flex;align-items:center;justify-content:center;');
+    // Cobalt collapses the heading margin against the dial. Reserve space inside the row.
+    const row = pickerElement(content, 'div', 'display:flex;align-items:center;justify-content:center;padding-top:2em;');
     function addClock(label) {
         const column = pickerElement(row, 'div', 'width:10em;');
         pickerElement(column, 'div', 'font-size:1.15em;color:#aaa;margin-bottom:.4em;', t(label));
@@ -46,7 +47,7 @@ function addPicker(content) {
     pickerElement(dial, 'strong', 'display:block;font-size:2.8em;line-height:1.25;font-weight:600;margin:.25em 0;');
     pickerElement(dial, 'div', arrow + 'transform:rotate(225deg);');
     addClock('watchSession.finish');
-    pickerElement(content, 'p', 'margin:1.5em 0;color:#aaa;font-size:1.1em;', t('watchSession.controls'));
+    pickerElement(content, 'p', 'margin:0;padding:1.5em 0;color:#aaa;font-size:1.1em;', t('watchSession.controls'));
     const button = pickerElement(content, 'button',
         'background-color:#fff;color:#0f0f0f;border:none;border-radius:2em;padding:.7em 1.6em;' +
         'font-family:inherit;font-size:1.3em;font-weight:600;line-height:1.2;outline:none;',
@@ -79,7 +80,7 @@ function openScreen(done) {
     screen.appendChild(content);
     const title = document.createElement('h1');
     title.style.cssText = done ? 'margin:0 0 2rem;font-size:3.4rem;font-weight:600;'
-        : 'margin:0 0 1.25em;font-size:2em;line-height:1.2;font-weight:600;';
+        : 'margin:0;font-size:2em;line-height:1.2;font-weight:600;';
     title.id = 'tt-session-heading';
     title.textContent = t(done ? 'watchSession.done' : 'watchSession.choose');
     content.appendChild(title);
