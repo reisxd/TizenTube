@@ -23,8 +23,36 @@ function clock(timestamp) {
     return String(hours).padStart(2, '0') + ':' + mm;
 }
 
-const pillStyle = 'background-color:#123d51;color:#e9fffa;border-radius:2rem;padding:.6rem 1.3rem;';
-const arrowStyle = 'display:block;font-size:1.2rem;color:#267989;';
+// The picker also opens at startup, before YouTube can resolve a modal command.
+function pickerElement(parent, tag, style, text) {
+    const element = document.createElement(tag);
+    element.style.cssText = style;
+    if (text) element.textContent = text;
+    parent.appendChild(element);
+    return element;
+}
+
+function addPicker(content) {
+    const row = pickerElement(content, 'div', 'display:flex;align-items:center;justify-content:center;');
+    function addClock(label) {
+        const column = pickerElement(row, 'div', 'width:10em;');
+        pickerElement(column, 'div', 'font-size:1.15em;color:#aaa;margin-bottom:.4em;', t(label));
+        pickerElement(column, 'span', 'font-size:1.65em;font-weight:500;');
+    }
+    addClock('watchSession.start');
+    const dial = pickerElement(row, 'div', 'width:13em;');
+    const arrow = 'width:.85em;height:.85em;margin:0 auto;border-top:.2em solid #aaa;border-left:.2em solid #aaa;';
+    pickerElement(dial, 'div', arrow + 'transform:rotate(45deg);');
+    pickerElement(dial, 'strong', 'display:block;font-size:2.8em;line-height:1.25;font-weight:600;margin:.25em 0;');
+    pickerElement(dial, 'div', arrow + 'transform:rotate(225deg);');
+    addClock('watchSession.finish');
+    pickerElement(content, 'p', 'margin:1.5em 0;color:#aaa;font-size:1.1em;', t('watchSession.controls'));
+    const button = pickerElement(content, 'button',
+        'background-color:#fff;color:#0f0f0f;border:none;border-radius:2em;padding:.7em 1.6em;' +
+        'font-family:inherit;font-size:1.3em;font-weight:600;line-height:1.2;outline:none;',
+        t('watchSession.begin'));
+    button.type = 'button';
+}
 
 function openScreen(done) {
     if (screen?.parentNode) screen.parentNode.removeChild(screen);
@@ -33,7 +61,7 @@ function openScreen(done) {
     screen.style.cssText = 'position:absolute;top:0;left:0;right:0;bottom:0;z-index:99999;' +
         'display:flex;align-items:center;justify-content:center;text-align:center;color:#082d45;' +
         (done ? 'background-color:#f5d19d;background-image:radial-gradient(ellipse at 28% 18%,#fff0bc,#df9d82);'
-            : 'background-color:#84dedc;background-image:radial-gradient(ellipse at 75% 20%,#c8fadc,#5bb6db);');
+            : 'background-color:#0f0f0f;color:#fff;');
     // Samsung Cobalt lays out absolute elements with auto height at their content height.
     screen.style.width = window.innerWidth + 'px';
     screen.style.height = window.innerHeight + 'px';
@@ -41,11 +69,17 @@ function openScreen(done) {
     screen.setAttribute('role', 'dialog');
     screen.setAttribute('aria-labelledby', 'tt-session-heading');
     const content = document.createElement('div');
-    content.style.width = '86%';
+    if (done) content.style.width = '86%';
+    else {
+        // Scale with the Cobalt viewport, independently of the page's root font size.
+        content.style.cssText = 'width:34em;padding:2.5em 3em;background-color:#212121;border-radius:1.5em;' +
+            'box-sizing:content-box;line-height:1.2;font-size:' + Math.min(window.innerWidth / 80, window.innerHeight / 45) + 'px;';
+    }
     content.className = 'tt-session-content';
     screen.appendChild(content);
     const title = document.createElement('h1');
-    title.style.cssText = 'margin:0 0 2rem;font-size:3.4rem;font-weight:600;';
+    title.style.cssText = done ? 'margin:0 0 2rem;font-size:3.4rem;font-weight:600;'
+        : 'margin:0 0 1.25em;font-size:2em;line-height:1.2;font-weight:600;';
     title.id = 'tt-session-heading';
     title.textContent = t(done ? 'watchSession.done' : 'watchSession.choose');
     content.appendChild(title);
@@ -54,42 +88,26 @@ function openScreen(done) {
         invitation.style.cssText = 'max-width:26em;margin:0 auto;font-size:1.6rem;';
         invitation.textContent = t('watchSession.invitation');
         content.appendChild(invitation);
-    } else {
-        const row = document.createElement('div');
-        row.className = 'tt-session-row';
-        row.style.cssText = 'display:flex;justify-content:space-around;align-items:center;';
-        const start = document.createElement('span');
-        start.style.cssText = pillStyle;
-        const dial = document.createElement('div');
-        dial.style.cssText = 'background-color:#cef8ed;padding:.5rem 1.5rem;border-radius:1rem;font-size:3rem;';
-        const up = document.createElement('div');
-        up.style.cssText = arrowStyle;
-        up.textContent = '▴';
-        const down = up.cloneNode(false);
-        down.textContent = '▾';
-        dial.appendChild(up);
-        dial.appendChild(document.createElement('strong'));
-        dial.appendChild(down);
-        row.appendChild(start);
-        row.appendChild(dial);
-        row.appendChild(start.cloneNode(false));
-        content.appendChild(row);
-    }
-    const controls = document.createElement('div');
-    controls.style.cssText = pillStyle + 'display:inline-block;margin-top:2rem;';
-    controls.className = 'tt-session-controls';
-    controls.textContent = t(done ? 'watchSession.exit' : 'watchSession.controls');
-    content.appendChild(controls);
+        const controls = document.createElement('div');
+        controls.style.cssText = 'background-color:#123d51;color:#e9fffa;border-radius:2rem;padding:.6rem 1.3rem;' +
+            'display:inline-block;margin-top:2rem;';
+        controls.className = 'tt-session-controls';
+        controls.textContent = t('watchSession.exit');
+        content.appendChild(controls);
+    } else addPicker(content);
     document.body.appendChild(screen);
-    screen.focus();
-    if (!done) updatePicker();
+    if (done) screen.focus();
+    else {
+        updatePicker();
+        screen.querySelector('button').focus();
+    }
 }
 
 function updatePicker() {
     const now = Date.now();
     const labels = screen.querySelectorAll('span');
-    labels[0].textContent = t('watchSession.start') + '  ' + clock(now);
-    labels[1].textContent = t('watchSession.finish') + '  ' + clock(now + minutes * 60000);
+    labels[0].textContent = clock(now);
+    labels[1].textContent = clock(now + minutes * 60000);
     screen.querySelector('strong').textContent = t('watchSession.minutes', { count: minutes });
 }
 
@@ -155,6 +173,10 @@ function onInput(event) {
     }
     event.preventDefault();
     event.stopImmediatePropagation();
+    if (screen && !deadline && event.type === 'click' && event.target === screen.querySelector('button')) {
+        startSession();
+        return;
+    }
     if (!screen || event.type !== 'keydown') return;
     heldKey = key;
     if (key === 27 || key === 10009 || (key === 13 && deadline)) {
@@ -163,15 +185,17 @@ function onInput(event) {
         deadline = 0;
         openScreen(false);
         resolveCommand({ signalAction: { signal: 'EXIT_APP' } });
-    } else if (key === 38 || key === 40) {
+    } else if (!deadline && (key === 38 || key === 40)) {
         minutes = Math.max(10, Math.min(1440, minutes + (key === 38 ? 10 : -10)));
         updatePicker();
-    } else if (key === 13) {
-        deadline = Date.now() + minutes * 60000;
-        screen.parentNode.removeChild(screen);
-        screen = null;
-        refreshCards();
-    }
+    } else if (key === 13) startSession();
+}
+
+function startSession() {
+    deadline = Date.now() + minutes * 60000;
+    screen.parentNode.removeChild(screen);
+    screen = null;
+    refreshCards();
 }
 
 function enable() {
