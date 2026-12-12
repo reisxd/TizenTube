@@ -204,6 +204,11 @@ export default function modernUI(update, parameters) {
             ]
         },
         {
+            name: t('watchSession.setting'),
+            icon: 'TIMER',
+            value: 'enableWatchSessions'
+        },
+        {
             name: t('settings.options.dearrow.title'),
             icon: 'VISIBILITY_OFF',
             value: null,

@@ -64,6 +64,7 @@ const defaultConfig = {
   autoFrameRatePauseVideoFor: 0,
   enableSigninReminder: false,
   sortSubscriptionsByAlphabet: false,
+  enableWatchSessions: false,
   enableClock: false,
   isClock12HourFormat: false,
   clockShowSeconds: false,

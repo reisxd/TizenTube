@@ -5,6 +5,18 @@
     "common": {
         "back": "Back"
     },
+    "watchSession": {
+        "setting": "Timed watch sessions",
+        "choose": "Set watch time",
+        "minutes": "{{count}} min",
+        "start": "Start",
+        "finish": "Finish",
+        "controls": "Use ↑ and ↓ to adjust by 10 minutes",
+        "begin": "Start watching",
+        "done": "Go make something.",
+        "invitation": "Take a walk and find a color you love. Paint it, or write a few lines about what you saw.",
+        "exit": "OK  Leave YouTube"
+    },
     "settings": {
         "options": {
             "socialMedia": {
