@@ -236,6 +236,15 @@ function startServer() {
         );
     });
 
+    // The proxy forwards to any host, so it must only serve the TV itself. When
+    // Cobalt connects through the TV's own LAN address (Tizen 9 and 10), both
+    // ends of the connection have that address.
+    proxyServer.on('connection', socket => {
+        if (socket.remoteAddress !== socket.localAddress && !/^127\./.test(socket.remoteAddress)) {
+            socket.destroy();
+        }
+    });
+
     proxyServer.listen(proxyPort, '0.0.0.0');
 }
 
