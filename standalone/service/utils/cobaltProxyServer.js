@@ -12,15 +12,21 @@ const url = require('url');
 const proxyPort = 8101;
 
 function startServer() {
-    const caCertificate = forge.pki.certificateFromPem(
-        fs.readFileSync('/home/owner/share/tizentube-ca.crt', 'utf8')
-    );
+    let caCertificate = null;
+    let caPrivateKey = null;
 
-    const caPrivateKey = forge.pki.privateKeyFromPem(
-        fs.readFileSync('/home/owner/share/tizentube-ca.key', 'utf8')
-    );
+    function loadCa() {
+        if (caCertificate) return;
+        caCertificate = forge.pki.certificateFromPem(
+            fs.readFileSync('/home/owner/share/tizentube-ca.crt', 'utf8')
+        );
+        caPrivateKey = forge.pki.privateKeyFromPem(
+            fs.readFileSync('/home/owner/share/tizentube-ca.key', 'utf8')
+        );
+    }
 
     function createHostCertificate(hostname) {
+        loadCa();
         const keys = forge.pki.rsa.generateKeyPair(2048);
         const certificate = forge.pki.createCertificate();
 
@@ -80,8 +86,43 @@ function startServer() {
         clientSocket.on('error', () => targetSocket.destroy());
     }
 
-    const ytCertWWW = createHostCertificate('www.youtube.com');
-    const ytCert = createHostCertificate('youtube.com');
+    const hostCertificates = {};
+    const CERT_CACHE_MAX_AGE_MS = 300 * 24 * 60 * 60 * 1000;
+    const caCertFile = '/home/owner/share/tizentube-ca.crt';
+
+    function loadCachedHostCertificate(hostname) {
+        const cacheFile = `/home/owner/share/tizentube-cert-${hostname}.json`;
+        try {
+            const stat = fs.statSync(cacheFile);
+            const fresh = Date.now() - stat.mtimeMs < CERT_CACHE_MAX_AGE_MS;
+            const newerThanCa = !fs.existsSync(caCertFile) ||
+                stat.mtimeMs >= fs.statSync(caCertFile).mtimeMs;
+            if (fresh && newerThanCa) {
+                const saved = JSON.parse(fs.readFileSync(cacheFile, 'utf8'));
+                if (saved.key && saved.cert) return saved;
+            }
+        } catch (error) {
+            // No usable cached certificate.
+        }
+        return null;
+    }
+
+    function getHostCertificate(hostname) {
+        if (hostCertificates[hostname]) return hostCertificates[hostname];
+
+        let certificate = loadCachedHostCertificate(hostname);
+        if (!certificate) {
+            certificate = createHostCertificate(hostname);
+            try {
+                const cacheFile = `/home/owner/share/tizentube-cert-${hostname}.json`;
+                fs.writeFileSync(cacheFile, JSON.stringify(certificate));
+            } catch (error) {
+                // Caching is best-effort; the in-memory certificate still works.
+            }
+        }
+        hostCertificates[hostname] = certificate;
+        return certificate;
+    }
 
     function mitm(hostname, port, clientSocket, initialData) {
         clientSocket.write(
@@ -89,7 +130,7 @@ function startServer() {
         );
 
         const tlsServer = new tls.Server(
-            hostname === 'www.youtube.com' ? ytCertWWW : ytCert
+            getHostCertificate(hostname === 'www.youtube.com' ? 'www.youtube.com' : 'youtube.com')
         );
 
         tlsServer.on('secureConnection', clientTlsSocket => {
@@ -236,7 +277,18 @@ function startServer() {
         );
     });
 
-    proxyServer.listen(proxyPort, '0.0.0.0');
+    proxyServer.listen(proxyPort, '0.0.0.0', () => {
+        // Generate (or load from cache) the host certificates after the port is open. Connections that
+        // arrive while the first key generation is still running wait in the listen backlog.
+        setTimeout(() => {
+            try {
+                getHostCertificate('www.youtube.com');
+                getHostCertificate('youtube.com');
+            } catch (error) {
+                console.error('Failed to prepare host certificates:', error);
+            }
+        }, 0);
+    });
 }
 
 module.exports = startServer;
