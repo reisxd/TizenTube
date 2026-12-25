@@ -19,8 +19,9 @@ There are two versions of TizenTube available for installation, one for newer Ti
     - Click **OK**.
     - Reboot your TV by holding the power button on your remote until you see the startup logo.
 4. Open Apps2Samsung and select your TV from the list of available devices. If your TV is not listed, enter your TV's IP address manually.
-5. Select "TizenTube" as the release. Note that there are three versions:
+5. Select "TizenTube" as the release. Note that there are four files:
     - **TizenTubeCobalt.wgt**: For Tizen 6 (2021) and later (newer TVs)
+    - **TizenTubeStarter.wgt**: A small launcher for TizenTube Cobalt. Install it alongside TizenTubeCobalt.wgt and open **TizenTube Starter** instead of TizenTube (especially after a TV restart). It starts the on-TV proxy if it is not running, waits for it, and then opens TizenTube.
     - **TizenTubeCobaltTizenTubeProxyAddress.wgt**: For Tizen 6 (2021) and later (newer TVs) with the TizenTube proxy server address set to `http://tizentube:8101` in config.xml. This is for TVs that have issues with the default proxy address. To use this, your DNS must resolve `tizentube` to your TV's IP address. You can do this by adding a DNS entry in your router or using a DNS service that allows custom entries. Note that the IP must be static as it can change.
     - **TizenTubeOld.wgt**: For Tizen 3, 4, 5 and 5.5 (older TVs)
 6. In Apps2Samsung, click the settings icon (gear) and:
@@ -37,4 +38,10 @@ If you've installed TizenTube Cobalt and you get "A network error has occured" w
 - Your TV is unable to resolve the default proxy server address `http://127.0.0.2:8101`. In this case, you can try using the TizenTubeCobaltTizenTubeProxyAddress.wgt version of TizenTube Cobalt, which uses `http://tizentube:8101` as the proxy server address. Make sure that your DNS resolves `tizentube` to your TV's IP address. You can do this by adding a DNS entry in your router or using a DNS service that allows custom entries. Note that the IP must be static as it can change.
 - Your TV is running Tizen 5.5 or earlier, which doesn't support TizenTube Cobalt. In this case, you can try using the TizenTubeOld.wgt version of TizenTube, which is compatible with older Tizen versions.
 - You're not connected to the internet.
-- In the case of a cold boot, the TizenTube proxy server may take a few seconds to start. Wait for a few seconds and try again.
+- In the case of a cold boot, the TV may not have started the TizenTube background service yet. Install **TizenTubeStarter.wgt** and open **TizenTube Starter**; it starts the proxy if needed and then opens TizenTube. The proxy also opens its port before generating its certificates and caches them for later starts.
+
+## Notes
+
+- **4K 60 fps and 360° videos**: TizenTube rewrites the TV player's `/youtubei/v1/player` request with the VISIONOS client response so formats up to 2160s60 (and 4320s for 8K uploads) are available in the quality menu, and patches the player's MediaSource capability check so high-frame-rate and high-resolution formats are not filtered out. 2160p is selected by default when available unless a preferred quality is set in TizenTube's settings.
+- **Library → Your videos**: the signed-in uploads playlist is used for "Your videos" so all of your uploads (public, unlisted and private) appear in the native Library. Private tiles are enriched with their titles and Private badge via the signed-in InnerTube API. Private videos fall back to the signed-in TVHTML5 player response.
+- **TizenTube Starter**: after a TV restart or if TizenTube shows "Network error occurred", open **TizenTube Starter**. It probes `http://127.0.0.2:8101/__tizentube/ping`, starts its own copy of the proxy service if nothing answers, waits for the port, and then opens TizenTube.

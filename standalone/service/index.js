@@ -194,7 +194,15 @@ app.all('*', (req, res) => {
         });
 });
 
-app.listen(PORT, '127.0.0.1');
+const appServer = app.listen(PORT, '127.0.0.1');
+appServer.on('error', (error) => {
+    if (error && error.code === 'EADDRINUSE') {
+        // TizenTube Starter (or another instance) already owns the port; stay alive but idle.
+        setInterval(() => {}, 600000);
+        return;
+    }
+    throw error;
+});
 
 
 if (cobaltSetup()) {
