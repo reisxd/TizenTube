@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>TizenTube Starter</title>
+<style>
+  body { margin: 0; height: 100vh; background: #0f0f0f; color: #fff; display: flex; flex-direction: column;
+         align-items: center; justify-content: center; font-family: Roboto, Arial, sans-serif; }
+  h1 { font-size: 72px; margin: 0; }
+  #status { font-size: 32px; color: #aaa; margin-top: 32px; }
+</style>
+</head>
+<body>
+<h1>TizenTube</h1>
+<div id="status">Starting…</div>
+<script>
+// Makes sure the on-TV proxy is running on port 8101, then opens TizenTube.
+// TizenTube Cobalt opens Samsung's player directly (its index.html never runs), and some TVs
+// ignore the service's on-boot flag. This launcher starts its own copy of the proxy service
+// in its own package, waits for port 8101 to answer, and then opens TizenTube.
+// The proxy is checked at 127.0.0.2: apps on this TV cannot reach each other on 127.0.0.1.
+"use strict";
+var SERVICE = tizen.application.getCurrentApplication().appInfo.packageId + ".ProxyService";
+var APP = "xvvl3S1TT1.TizenTubeStandalone";
+var PROXY = "http://127.0.0.2:8101/__tizentube/ping";
+var TIMEOUT_MS = 30000;
+
+var statusEl = document.getElementById("status");
+function status(text) { statusEl.textContent = text; }
+
+function proxyAnswers() {
+  return new Promise(function (resolve) {
+    var done = false;
+    function finish(value) { if (done) return; done = true; resolve(value); }
+    try {
+      // no-cors: the reply is opaque, but the promise only resolves if something answered on 8101.
+      fetch(PROXY, { mode: "no-cors", cache: "no-store" }).then(function () { finish(true); }, function () { finish(false); });
+    } catch (error) { finish(false); }
+    // If the port accepted the connection but the proxy is busy (for example, generating its
+    // certificates), treat it as up: Cobalt's connection will wait in the listen backlog.
+    setTimeout(function () { finish(true); }, 1500);
+  });
+}
+
+function openTizenTube() {
+  status("Opening TizenTube…");
+  tizen.application.launch(APP, function () {
+    setTimeout(function () { tizen.application.getCurrentApplication().exit(); }, 700);
+  }, function (error) {
+    status("Could not open TizenTube: " + error.message);
+  });
+}
+
+function waitForProxy(startedAt) {
+  proxyAnswers().then(function (up) {
+    if (up) return openTizenTube();
+    if (Date.now() - startedAt > TIMEOUT_MS) {
+      status("TizenTube's service did not start. Press OK to try again.");
+      return;
+    }
+    setTimeout(function () { waitForProxy(startedAt); }, 250);
+  });
+}
+
+function start() {
+  status("Starting TizenTube…");
+  proxyAnswers().then(function (up) {
+    if (up) return openTizenTube();
+    try {
+      tizen.application.launchAppControl(
+        new tizen.ApplicationControl("http://tizen.org/appcontrol/operation/service"),
+        SERVICE,
+        function () { waitForProxy(Date.now()); },
+        function (error) { status("Could not start the service (" + error.message + "). Retrying…"); waitForProxy(Date.now()); }
+      );
+    } catch (error) {
+      status("Could not start the service: " + error.message);
+      waitForProxy(Date.now());
+    }
+  });
+}
+
+document.addEventListener("keydown", function (event) {
+  if (event.keyCode === 13) start();          // OK: retry
+  if (event.keyCode === 10009) tizen.application.getCurrentApplication().exit(); // Back: quit
+});
+
+start();
+</script>
+</body>
+</html>

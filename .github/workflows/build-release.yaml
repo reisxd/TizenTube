@@ -60,7 +60,15 @@ jobs:
         working-directory: standalone
         run: |
           mkdir release
-          tizenjs build . -t wgt -o release/TizenTubeCobalt.wgt --author "${GITHUB_WORKSPACE}/TizenTube-author.p12" --authorPwd '${{ secrets.TIZEN_AUTHOR_KEY_PW }}' -p public --ignore node_modules,/.*\.wgt$/,/userwidget/,/release/
+          tizenjs build . -t wgt -o release/TizenTubeCobalt.wgt --author "${GITHUB_WORKSPACE}/TizenTube-author.p12" --authorPwd '${{ secrets.TIZEN_AUTHOR_KEY_PW }}' -p public --ignore node_modules,/.*\.wgt$/,/userwidget/,/release/,/starter/
+
+      - name: Build TizenTube Starter
+        working-directory: standalone
+        run: |
+          mkdir -p starter/service/dist
+          cp service/dist/index.js starter/service/dist/index.js
+          cd starter
+          tizenjs build . -t wgt -o ../release/TizenTubeStarter.wgt --author "${GITHUB_WORKSPACE}/TizenTube-author.p12" --authorPwd '${{ secrets.TIZEN_AUTHOR_KEY_PW }}' -p public --ignore node_modules,/.*\.wgt$/
 
       - name: Change config.xml to use http://tizentube:8101 as the proxy server for Cobalt
         working-directory: standalone/service
@@ -70,7 +78,7 @@ jobs:
       - name: Build TizenTube Cobalt with http://tizentube:8101 as the proxy server
         working-directory: standalone
         run: |
-          tizenjs build . -t wgt -o release/TizenTubeCobaltTizenTubeProxyAddress.wgt --author "${GITHUB_WORKSPACE}/TizenTube-author.p12" --authorPwd '${{ secrets.TIZEN_AUTHOR_KEY_PW }}' -p public --ignore node_modules,/.*\.wgt$/,/userwidget/,/release/
+          tizenjs build . -t wgt -o release/TizenTubeCobaltTizenTubeProxyAddress.wgt --author "${GITHUB_WORKSPACE}/TizenTube-author.p12" --authorPwd '${{ secrets.TIZEN_AUTHOR_KEY_PW }}' -p public --ignore node_modules,/.*\.wgt$/,/userwidget/,/release/,/starter/
 
       - name: Remove Cobalt flags from config.xml for Old Tizen build
         working-directory: standalone/service
@@ -80,7 +88,7 @@ jobs:
       - name: Build TizenTube For Old Tizen (without Cobalt)
         working-directory: standalone
         run: |
-          tizenjs build . -t wgt -o release/TizenTubeOld.wgt --author "${GITHUB_WORKSPACE}/TizenTube-author.p12" --authorPwd '${{ secrets.TIZEN_AUTHOR_KEY_PW }}' -p public --ignore node_modules,/.*\.wgt$/,/userwidget/,/release/
+          tizenjs build . -t wgt -o release/TizenTubeOld.wgt --author "${GITHUB_WORKSPACE}/TizenTube-author.p12" --authorPwd '${{ secrets.TIZEN_AUTHOR_KEY_PW }}' -p public --ignore node_modules,/.*\.wgt$/,/userwidget/,/release/,/starter/
 
       - name: Upload TizenTube package artifact for Old Tizen
         uses: actions/upload-artifact@v4
