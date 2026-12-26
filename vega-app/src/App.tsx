@@ -27,7 +27,11 @@ export const App = () => {
       })
       .then(code => {
         run(label("'TT: injecting'"));
-        run('try {\n' + code + '\n;' + label("'TT: ran'") + '} catch (e) {' + label("'TT error: ' + e.message") + '}');
+        run("window.__ttc='';");
+        for (let i = 0; i < code.length; i += 50000) {
+          run('window.__ttc+=' + JSON.stringify(code.slice(i, i + 50000)) + ';');
+        }
+        run('try {(0,eval)(window.__ttc);' + label("'TT: ran ' + window.__ttc.length") + '} catch (e) {' + label("'TT error: ' + e.message") + '}');
       })
       .catch(e => run(label(JSON.stringify('TT download failed: ' + e.message))));
   };
