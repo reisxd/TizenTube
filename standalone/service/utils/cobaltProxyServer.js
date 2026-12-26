@@ -208,6 +208,11 @@ function startServer() {
                 response.destroy();
             });
 
+            // The TV left before the end: give the connection back to the agent.
+            response.on('close', () => {
+                if (ytAgent && !response.writableFinished) targetRequest.destroy();
+            });
+
             request.pipe(targetRequest);
         }
     );
