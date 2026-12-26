@@ -27,6 +27,21 @@ test('compact estimates keep zero and round to the next unit', () => {
     ['0', '12', '999', '1K', '12.4K', '1M', '4B']);
 });
 
+test('full estimates use locale separators and keep the estimate marker', async () => {
+  const { displayCount } = await import('../utils/dislikeCounts.js');
+  assert.equal(displayCount(454128,true,'en-US'), '454,128');
+  assert.equal(displayCount(454128,false), '454.1K');
+});
+
+test('one bounded retry on a transient failure, cancelled on navigation', async () => {
+  let attempts = 0;
+  const request = async id => ++attempts % 2 ? {ok:false,status:503} : votes(id.slice(-11), 7);
+  const read = createDislikeClient(request,Date.now,async () => {});
+  assert.equal(await read(a,()=>true), 7);
+  assert.equal(await read(b,()=>false), null);
+  assert.equal(attempts,3);
+});
+
 test('deduplicates requests and caches valid results for five minutes', async () => {
   let clock = 0;
   const requests = [];

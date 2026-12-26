@@ -1,7 +1,7 @@
 import { t } from 'i18next';
 import { configChangeEmitter, configRead } from '../config.js';
 import { onPlayer } from '../utils/Player.js';
-import { compactCount, createDislikeClient, playingVideo } from '../utils/dislikeCounts.js';
+import { displayCount, createDislikeClient, playingVideo } from '../utils/dislikeCounts.js';
 
 const setting = 'enableReturnYouTubeDislike';
 const getCount = createDislikeClient();
@@ -25,6 +25,7 @@ onPlayer(player => {
   let anchor = null;
   let observer = null;
   let generation = 0;
+  let estimate = null;
 
   function clearLabel() {
     if (!anchor) return;
@@ -34,7 +35,9 @@ onPlayer(player => {
     anchor = null;
   }
 
-  function show(count) {
+  function show() {
+    if (estimate === null) return;
+    const count = displayCount(estimate, configRead('fullDislikeCount'));
     const watch = document.querySelector('ytlr-watch-default') || document;
     const button = dislikeButton(watch);
     const target = button || watch.querySelector('ytlr-watch-metadata [idomkey="title-text"], ytlr-video-title-tray [idomkey="title-text"]');
@@ -55,20 +58,22 @@ onPlayer(player => {
     if (activeId === id) return;
     activeId = id;
     const current = ++generation;
+    estimate = null;
     observer?.disconnect();
     clearLabel();
     if (!id) return;
 
-    const count = await getCount(id);
-    if (current !== generation || count === null || playingVideo(location.hash, player) !== id) return;
-    const formatted = compactCount(count);
-    show(formatted);
+    const active = () => current === generation && playingVideo(location.hash, player) === id;
+    const count = await getCount(id, active);
+    if (!active() || count === null) return;
+    estimate = count;
+    show();
     // The whole watch view can remount without a playback event. Skip unrelated
     // DOM updates while the button still has its label.
     if (typeof MutationObserver !== 'undefined') {
       observer = new MutationObserver(() => {
         if (anchor?.hasAttribute('data-tt-ryd-count') && document.body.contains(anchor)) return;
-        show(formatted);
+        show();
       });
       observer.observe(document.body, { childList: true, subtree: true });
     }
@@ -79,6 +84,10 @@ onPlayer(player => {
   window.addEventListener('hashchange', update);
   configChangeEmitter.addEventListener('configChange', event => {
     if (event.detail.key === setting) update();
+    if (event.detail.key === 'fullDislikeCount') {
+      clearLabel();
+      show();
+    }
   });
   update();
 });

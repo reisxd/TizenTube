@@ -46,7 +46,8 @@
             "ryd": {
                 "title": "Return YouTube Dislike",
                 "enable": "Show estimated dislike counts",
-                "privacy": "Sends the playing video's ID to Return YouTube Dislike. Your votes stay on YouTube.",
+                "privacy": "Shares video ID with RYD. No votes.",
+                "full": "Show full numbers",
                 "estimate": "≈{{count}} dislikes"
             },
             "misc": {

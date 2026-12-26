@@ -13,6 +13,10 @@ export function compactCount(count) {
   return Number(value.toFixed(1)) + units[unit];
 }
 
+export function displayCount(count, full, locale) {
+  return full ? count.toLocaleString(locale) : compactCount(count);
+}
+
 // A watch-page preview can use the same player as the actual video.
 export function playingVideo(hash, player) {
   if (!/^#\/watch\?/.test(hash)) return null;
@@ -22,7 +26,8 @@ export function playingVideo(hash, player) {
   return state?.isPlaying || state?.isPaused ? match[1] : null;
 }
 
-export function createDislikeClient(request = fetch, now = Date.now) {
+export function createDislikeClient(request = fetch, now = Date.now,
+  wait = () => new Promise(resolve => setTimeout(resolve, 1500))) {
   const cache = new Map();
   const pending = new Map();
   const recent = [];
@@ -30,6 +35,7 @@ export function createDislikeClient(request = fetch, now = Date.now) {
   let dailyRequests = 0;
   let retryAt = 0;
 
+  const transient = {};
   async function lookup(id) {
     const controller = typeof AbortController === 'function' ? new AbortController() : null;
     let timer;
@@ -44,7 +50,8 @@ export function createDislikeClient(request = fetch, now = Date.now) {
         'https://returnyoutubedislikeapi.com/votes?videoId=' + id,
         { credentials: 'omit', referrerPolicy: 'no-referrer', signal: controller?.signal }
       )]);
-      if (response?.status === 429) {
+      if (!response || response.status >= 500 || response.status === 408) return transient;
+      if (response.status === 429) {
         const retry = response.headers.get('Retry-After');
         const delay = Number(retry) * 1000 || Date.parse(retry) - now();
         retryAt = Math.max(retryAt, now() + Math.max(MINUTE, delay || 0));
@@ -57,18 +64,14 @@ export function createDislikeClient(request = fetch, now = Date.now) {
       cache.set(id, { count: data.dislikes, expires: now() + 5 * MINUTE });
       return data.dislikes;
     } catch (_) {
-      return null;
+      return transient;
     } finally {
       clearTimeout(timer);
     }
   }
 
-  return async function getCount(id) {
-    if (typeof id !== 'string' || !VIDEO_ID.test(id)) return null;
+  function attempt(id) {
     const time = now();
-    const entry = cache.get(id);
-    if (entry && entry.expires > time) return entry.count;
-    if (pending.has(id)) return pending.get(id);
 
     while (recent.length && recent[0] <= time - MINUTE) recent.shift();
     if (time - dayStart >= DAY) {
@@ -78,7 +81,24 @@ export function createDislikeClient(request = fetch, now = Date.now) {
     if (time < retryAt || recent.length >= 100 || dailyRequests >= 10000) return null;
     recent.push(time);
     dailyRequests++;
-    const result = lookup(id);
+    return lookup(id);
+  }
+
+  async function load(id, stillPlaying) {
+    let value = await attempt(id);
+    if (value === transient && stillPlaying?.()) {
+      await wait();
+      if (stillPlaying()) value = await attempt(id);
+    }
+    return value === transient ? null : value;
+  }
+
+  return async function getCount(id, stillPlaying) {
+    if (typeof id !== 'string' || !VIDEO_ID.test(id)) return null;
+    const entry = cache.get(id);
+    if (entry && entry.expires > now()) return entry.count;
+    if (pending.has(id)) return pending.get(id);
+    const result = load(id, stillPlaying);
     pending.set(id, result);
     try {
       return await result;

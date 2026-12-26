@@ -18,6 +18,7 @@ const defaultConfig = {
   enableDeArrow: true,
   enableDeArrowThumbnails: false,
   enableReturnYouTubeDislike: false,
+  fullDislikeCount: false,
   focusContainerColor: '#0f0f0f',
   routeColor: '#0f0f0f',
   enableFixedUI: (window.h5vcc) ? false : true,

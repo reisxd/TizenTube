@@ -240,6 +240,11 @@ export default function modernUI(update, parameters) {
                     subtitle: t('settings.options.ryd.privacy'),
                     icon: 'DISLIKE',
                     value: 'enableReturnYouTubeDislike'
+                },
+                {
+                    name: t('settings.options.ryd.full'),
+                    icon: 'DISLIKE',
+                    value: 'fullDislikeCount'
                 }
             ]
         },

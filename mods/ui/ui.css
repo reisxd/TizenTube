@@ -177,7 +177,8 @@ div[idomkey="shadow"] {
 [data-tt-ryd-count]::after {
     content: attr(data-tt-ryd-count);
     position: absolute;
-    bottom: calc(100% + .35rem);
+    /* Reserve space for the seek rail above the transport controls. */
+    bottom: calc(100% + 3.5rem);
     left: 50%;
     transform: translateX(-50%);
 }
