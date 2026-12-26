@@ -42,9 +42,10 @@ export function createAiList(name) {
   let updated = 0;
   let loading = null;
 
-  async function refresh(isActive) {
+  let failed = false;
+  async function refresh(isActive, force) {
     const current = () => entries.size && Date.now() >= updated && Date.now() - updated < REFRESH_MS;
-    if (current()) return;
+    if (!force && current()) return;
     let cache;
     try {
       cache = await window.caches.open(CACHE_NAME);
@@ -60,7 +61,8 @@ export function createAiList(name) {
       }
     } catch (_) { /* Use the in-memory index when storage is unavailable. */ }
 
-    if (current() || !isActive()) return;
+    if ((!force && current()) || !isActive()) return;
+    failed = true;
 
     const controller = typeof AbortController === 'function' ? new AbortController() : null;
     let timer;
@@ -72,7 +74,8 @@ export function createAiList(name) {
         }, 30000);
       });
       const response = await Promise.race([expired, fetch(url, {
-        credentials: 'omit', referrerPolicy: 'no-referrer', signal: controller?.signal
+        credentials: 'omit', referrerPolicy: 'no-referrer', signal: controller?.signal,
+        cache: force ? 'reload' : 'default'
       })]);
       if (!response?.ok) return;
       const text = await Promise.race([expired, response.text()]);
@@ -81,6 +84,7 @@ export function createAiList(name) {
       if (!parsed) return;
       entries = parsed;
       updated = Date.now();
+      failed = false;
       if (cache) {
         await cache.put(url, new Response(text, { headers: { 'X-TT-Fetched': String(updated) } }));
       }
@@ -90,8 +94,12 @@ export function createAiList(name) {
 
   return {
     has: key => entries.has(key),
-    load(isActive = () => true) {
-      if (!loading) loading = refresh(isActive).then(() => { loading = null; });
+    status() {
+      const state = loading ? 'loading' : !entries.size ? 'unavailable' : failed ? 'stale' : 'ready';
+      return {state, updated};
+    },
+    load(isActive = () => true, force = false) {
+      if (!loading) loading = refresh(isActive, force).then(() => { loading = null; });
       return loading;
     },
     remaining() {

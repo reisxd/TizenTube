@@ -125,6 +125,39 @@ test('filters continuation pages without losing continuation tokens', () => {
   assert.deepEqual(append.continuationItems, [token]);
 });
 
+test('TV menu channel links identify videos without relying on translated labels', () => {
+  const card = video({ content: 'Example' });
+  const context = card.lockupViewModel.rendererContext = {commandContext: {}};
+  const items = [flagged, safe].map(id => ({menuNavigationItemRenderer:{navigationEndpoint:link(id)}}));
+  context.commandContext.onLongPress = {innertubeCommand:{showMenuCommand:{menu:{menuRenderer:{items}}}}};
+  assert.equal(uploaderKey(card),null);
+  items.pop();
+  for (const suffix of ['VIDEO','MUSIC','SHORT']) {
+    card.lockupViewModel.contentType = 'LOCKUP_CONTENT_TYPE_' + suffix;
+    assert.equal(uploaderKey(card),flagged);
+  }
+  const videoId = '12345678901';
+  card.lockupViewModel.contentType = 'LOCKUP_CONTENT_TYPE_MUSIC';
+  card.lockupViewModel.contentId = videoId;
+  const watchEndpoint = {videoId, playlistId:'RD'+videoId};
+  context.commandContext.onTap = {innertubeCommand:{commandExecutorCommand:{commands:[{watchEndpoint}]}}};
+  assert.equal(uploaderKey(card),flagged);
+  watchEndpoint.playlistId = 'PL1';
+  assert.equal(uploaderKey(card),null);
+});
+
+test('cache refresh can be forced and reports stale data while offline', async t => {
+  const list = createAiList('blocklist_channelids');
+  let offline = false;
+  t.mock.method(globalThis, 'fetch', async () => offline ? new Response('',{status:500}) : new Response(flagged));
+  await list.load();
+  assert.equal(list.status().state,'ready');
+  offline = true;
+  await list.load(()=>true,true);
+  assert.equal(list.status().state,'stale');
+  assert.ok(list.has(flagged));
+});
+
 test('four-hour cache survives restart, malformed updates, network failure and quota errors', async t => {
   let time = 1700000000000;
   let saved, calls = 0;

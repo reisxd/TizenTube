@@ -1,19 +1,45 @@
 import { isChannelId, normalizeHandle } from './aiLists.js';
 
-// Only inspect the uploader byline and its links. Other browse endpoints can
-// identify a playlist, a collaborator, or an entirely unrelated channel.
-export function uploaderKey(item) {
+export function moderateSetting(response, hash) {
+  if (response.contents?.singleColumnWatchNextResults?.pivot || /^#\/watch\?/.test(hash)) return 'aiChannelWarnSuggestions';
+  return /^#\/search(?:[/?]|$)/.test(hash) ? 'aiChannelWarnSearch' : 'aiChannelWarnHome';
+}
+
+function inPlaylist(command, musicId) {
+  const watch = command?.watchEndpoint;
+  // A single music result can start its own auto-generated radio queue.
+  const radio = musicId && watch?.videoId === musicId && watch.playlistId === 'RD' + musicId;
+  if ((watch?.playlistId && !radio) || command?.watchPlaylistEndpoint) return true;
+  const commands = command?.commandExecutorCommand?.commands;
+  return Array.isArray(commands) && commands.some(child => inPlaylist(child, musicId));
+}
+
+// Some Home cards have only a video ID. Reuse exact associations seen during
+// this session, without sending a video lookup or matching display names.
+export function createUploaderIndex() {
+  const seen = new Map();
+  return {
+    get: id => seen.get(id),
+    remember(id, key) {
+      if (!/^[\w-]{11}$/.test(id || '') || !isChannelId(key)) return;
+      if (!seen.has(id) && seen.size >= 1500) seen.delete(seen.keys().next().value);
+      seen.set(id, seen.has(id) && seen.get(id) !== key ? null : key);
+    }
+  };
+}
+
+export function uploaderKey(item, index) {
   const tile = item?.tileRenderer;
   const lockup = item?.lockupViewModel;
   const metadata = tile?.metadata?.tileMetadataRenderer;
   const lockupMetadata = lockup?.metadata?.lockupMetadataViewModel;
+  const context = lockup?.rendererContext?.commandContext;
+  const command = tile?.onSelectCommand || context?.onTap?.innertubeCommand;
+  if (inPlaylist(command, lockup?.contentType === 'LOCKUP_CONTENT_TYPE_MUSIC' && lockup.contentId)) return null;
+  const videoId = command?.watchEndpoint?.videoId || tile?.contentId || lockup?.contentId;
   if (tile) {
-    const watch = tile.onSelectCommand?.watchEndpoint;
-    if (!watch?.videoId || watch.playlistId || (tile.contentType && tile.contentType !== 'TILE_CONTENT_TYPE_VIDEO')) return null;
-  } else if (lockup?.contentType !== 'LOCKUP_CONTENT_TYPE_VIDEO' ||
-      lockup.rendererContext?.commandContext?.onTap?.innertubeCommand?.watchEndpoint?.playlistId) {
-    return null;
-  }
+    if (!videoId || (tile.contentType && !/^TILE_CONTENT_TYPE_(VIDEO|SHORTS|MUSIC)$/.test(tile.contentType))) return null;
+  } else if (!/^LOCKUP_CONTENT_TYPE_(VIDEO|MUSIC|SHORT)$/.test(lockup?.contentType)) return null;
 
   const byline = tile
     ? metadata?.lines?.[0]?.lineRenderer?.items?.[0]?.lineItemRenderer?.text
@@ -31,6 +57,13 @@ export function uploaderKey(item) {
       addHandle(browse.canonicalBaseUrl.slice(1));
     }
   }
+  // TV Search exposes the uploader in the channel navigation item. Ignore
+  // unrelated commands and leave conflicting channel IDs visible.
+  const press = tile?.onLongPressCommand || context?.onLongPress?.innertubeCommand;
+  const menu = press?.showMenuCommand?.menu?.menuRenderer?.items;
+  if (Array.isArray(menu)) {
+    for (const entry of menu) readLink(entry?.menuNavigationItemRenderer?.navigationEndpoint);
+  }
   const channelId = tile?.channelId || lockup?.channelId;
   if (isChannelId(channelId)) ids.add(channelId);
   readLink(tile?.channelNavigationEndpoint);
@@ -47,39 +80,50 @@ export function uploaderKey(item) {
     for (const run of byline.commandRuns) readLink(run?.onTap?.innertubeCommand);
   }
   if (ids.size > 1 || handles.size > 1) return null;
-  if (ids.size) return ids.values().next().value;
-  return handles.size ? handles.values().next().value : null;
+  if (ids.size) {
+    const key = ids.values().next().value;
+    index?.remember(videoId, key);
+    return key;
+  }
+  return handles.size ? handles.values().next().value : index?.get(videoId) || null;
 }
 
-function filterRows(rows, blocked) {
+export function uploaderLabel(row) {
+  const text = row.tileRenderer?.metadata?.tileMetadataRenderer?.lines?.[0]?.lineRenderer?.items?.[0]?.lineItemRenderer?.text
+    || row.lockupViewModel?.metadata?.lockupMetadataViewModel?.metadata?.contentMetadataViewModel?.metadataRows?.[0]?.metadataParts?.[0]?.text;
+  const label = text?.content || text?.runs?.[0]?.text || text?.simpleText;
+  return typeof label === 'string' ? label.slice(0,60) : '';
+}
+
+function filterRows(rows, blocked, index) {
   if (!Array.isArray(rows)) return rows;
   return rows.filter(row => {
     const section = row?.itemSectionRenderer;
     if (Array.isArray(section?.contents)) {
       const before = section.contents.length;
-      section.contents = filterRows(section.contents, blocked);
+      section.contents = filterRows(section.contents, blocked, index);
       return !before || section.contents.length || section.continuations?.length;
     }
     const content = row?.shelfRenderer?.content;
     const list = content?.horizontalListRenderer || content?.gridRenderer || row?.gridRenderer;
     if (Array.isArray(list?.items)) {
       const before = list.items.length;
-      list.items = filterRows(list.items, blocked);
+      list.items = filterRows(list.items, blocked, index);
       if (before && !list.items.length && !list.continuations?.length) return false;
       if (list.selectedIndex >= list.items.length && before !== list.items.length) list.selectedIndex = 0;
       return true;
     }
     if (!row?.tileRenderer && !row?.lockupViewModel) return true;
-    const key = uploaderKey(row);
-    return !key || !blocked(key);
+    const key = uploaderKey(row, index);
+    return !key || !blocked(key, row);
   });
 }
 
-export function filterFeed(response, hash, enabled, blocked) {
+export function filterFeed(response, hash, enabled, blocked, index) {
   const contents = response.contents;
   const pivot = contents?.singleColumnWatchNextResults?.pivot?.sectionListRenderer;
   if (pivot) {
-    if (enabled('aiChannelSuggestions')) pivot.contents = filterRows(pivot.contents, blocked);
+    if (enabled('aiChannelSuggestions')) pivot.contents = filterRows(pivot.contents, blocked, index);
     return;
   }
 
@@ -99,13 +143,16 @@ export function filterFeed(response, hash, enabled, blocked) {
 
   const page = surface?.content || contents;
   const sections = page?.sectionListRenderer || continuation?.sectionListContinuation;
-  if (sections) sections.contents = filterRows(sections.contents, blocked);
+  if (sections) sections.contents = filterRows(sections.contents, blocked, index);
   const list = page?.gridRenderer || continuation?.gridContinuation || continuation?.horizontalListContinuation;
-  if (list) list.items = filterRows(list.items, blocked);
+  if (list) {
+    list.items = filterRows(list.items, blocked, index);
+    if (list.items && list.selectedIndex >= list.items.length) list.selectedIndex = 0;
+  }
   if (Array.isArray(actions)) {
     for (const action of actions) {
       const append = action?.appendContinuationItemsAction;
-      if (append) append.continuationItems = filterRows(append.continuationItems, blocked);
+      if (append) append.continuationItems = filterRows(append.continuationItems, blocked, index);
     }
   }
 }

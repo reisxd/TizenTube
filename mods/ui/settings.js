@@ -3,6 +3,7 @@ import { showModal, buttonItem, overlayPanelItemListRenderer, scrollPaneRenderer
 import qrcode from 'qrcode-npm';
 import { t } from 'i18next';
 import resolveCommand from '../resolveCommand.js';
+import aiPanel from './aiPanel.js';
 
 const qrcodes = {};
 
@@ -123,6 +124,31 @@ export default function modernUI(update, parameters) {
                 {
                     name: t('settings.options.aiChannelFilter.suggestions'),
                     value: 'aiChannelSuggestions'
+                },
+                {
+                    name: t('settings.options.aiChannelFilter.lists'),
+                    value: null,
+                    menuId: 'tt-ai-lists',
+                    options: []
+                },
+                {
+                    name: t('settings.options.aiChannelFilter.exceptions'),
+                    value: null,
+                    menuId: 'tt-ai-exceptions',
+                    options: []
+                },
+                {
+                    name: t('settings.options.aiChannelFilter.locations'),
+                    value: null,
+                    menuId: 'tt-ai-locations',
+                    menuHeader: {
+                        title: t('settings.options.aiChannelFilter.locations'),
+                        subtitle: t('settings.options.aiChannelFilter.locationsHelp')
+                    },
+                    options: ['Home','Search','Suggestions'].map(surface => ({
+                        name: t('settings.options.aiChannelFilter.' + surface.toLowerCase()),
+                        value: 'aiChannelWarn' + surface
+                    }))
                 }
             ]
         },
@@ -899,6 +925,9 @@ export default function modernUI(update, parameters) {
 }
 
 export function optionShow(parameters, update) {
+    if (parameters.menuId === 'tt-ai-lists' || parameters.menuId === 'tt-ai-exceptions') {
+        return aiPanel(parameters, update);
+    }
     if (update === 'customUI') {
         const option = parameters.options;
         showModal(

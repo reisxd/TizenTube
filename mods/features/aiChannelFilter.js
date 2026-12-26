@@ -1,22 +1,79 @@
-import { configChangeEmitter, configRead } from '../config.js';
+import { configChangeEmitter, configRead, configWrite } from '../config.js';
 import { createAiList, REFRESH_MS } from '../utils/aiLists.js';
-import { filterFeed } from '../utils/aiChannels.js';
+import { createUploaderIndex, filterFeed, moderateSetting, uploaderLabel } from '../utils/aiChannels.js';
 
 const highConfidence = [createAiList('blocklist_channelids'), createAiList('blocklist')];
 const moderateConfidence = [createAiList('warnlist_channelids'), createAiList('warnlist')];
 let active = [];
 let timer;
 let revision = 0;
+let uploaders = createUploaderIndex();
+const recent = new Map();
+const statsKey = 'tt-aislist-counts-v1';
+let stats = { total: 0, minutes: {} };
+try {
+  const saved = JSON.parse(window.localStorage[statsKey] || 'null');
+  if (Number.isSafeInteger(saved?.total) && saved.minutes && typeof saved.minutes === 'object') stats = saved;
+} catch (_) { /* Counting still works when storage is unavailable. */ }
 
-async function updateLists() {
+function trimStats() {
+  const now = Math.floor(Date.now() / 60000);
+  for (const minute of Object.keys(stats.minutes)) {
+    if (minute <= now - 1440 || minute > now) delete stats.minutes[minute];
+  }
+  return now;
+}
+
+export function recordHidden(channels, count) {
+  for (const [key, label] of channels) {
+    recent.delete(key);
+    recent.set(key, label);
+    if (recent.size > 30) recent.delete(recent.keys().next().value);
+  }
+  const minute = trimStats();
+  stats.minutes[minute] = (stats.minutes[minute] || 0) + count;
+  stats.total += count;
+  try { window.localStorage[statsKey] = JSON.stringify(stats); } catch (_) {}
+}
+
+export function toggleAllowed(key) {
+  const allowed = configRead('aiAllowedUploaders');
+  if (allowed.some(entry => entry.key === key)) {
+    configWrite('aiAllowedUploaders', allowed.filter(entry => entry.key !== key));
+  } else if (recent.has(key)) {
+    configWrite('aiAllowedUploaders', allowed.concat({key, label:recent.get(key)}));
+  }
+}
+
+export function filterStatus() {
+  const lists = active.map(list => list.status());
+  const state = ['loading','unavailable','stale'].find(s => lists.some(list => list.state === s));
+  const allowed = configRead('aiAllowedUploaders');
+  trimStats();
+  return {
+    state: state || (lists.length ? 'ready' : 'off'),
+    updated: lists.length ? Math.min(...lists.map(list => list.updated)) : 0,
+    allowed,
+    recent: Array.from(recent, ([key,label]) => ({key,label})).reverse()
+      .filter(item => !allowed.some(entry => entry.key === item.key)),
+    daily: Object.values(stats.minutes).reduce((sum,n) => sum+n,0),
+    total: stats.total
+  };
+}
+
+export async function updateLists(force = false) {
   clearTimeout(timer);
   const current = ++revision;
   active = [];
-  if (!configRead('enableAiChannelFilter')) return;
+  if (!configRead('enableAiChannelFilter')) {
+    recent.clear();
+    uploaders = createUploaderIndex();
+    return;
+  }
   if (!configRead('aiChannelHome') && !configRead('aiChannelSearch') && !configRead('aiChannelSuggestions')) return;
   active = configRead('aiChannelIncludeWarnlist') ? highConfidence.concat(moderateConfidence) : highConfidence;
 
-  await Promise.all(active.map(list => list.load(() => active.indexOf(list) !== -1)));
+  await Promise.all(active.map(list => list.load(() => active.indexOf(list) !== -1, force)));
   if (revision !== current) return;
   // Schedule from the original download time, including when restoring a cached list.
   const next = Math.min(...active.map(list => list.remaining() || REFRESH_MS));
@@ -32,7 +89,19 @@ updateLists();
 export function filterAiChannels(response) {
   if (!active.length) return;
   try {
-    filterFeed(response, location.hash, configRead, key => active.some(list => list.has(key)));
+    const video = response.videoDetails;
+    if (video) uploaders.remember(video.videoId, video.channelId);
+    const hidden = new Map();
+    const lists = configRead(moderateSetting(response, location.hash)) ? active : highConfidence;
+    let count = 0;
+    const allowed = configRead('aiAllowedUploaders');
+    filterFeed(response, location.hash, configRead, (key, row) => {
+      if (!lists.some(list => list.has(key)) || allowed.some(entry => entry.key === key)) return false;
+      hidden.set(key, uploaderLabel(row) || key);
+      count++;
+      return true;
+    }, uploaders);
+    if (count) recordHidden(hidden, count);
   } catch (_) {
     // An unfamiliar renderer must not interrupt YouTube's response parser.
   }

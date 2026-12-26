@@ -20,7 +20,7 @@ const origParse = JSON.parse;
 JSON.parse = function () {
   const r = origParse.apply(this, arguments);
   // Filter server results before processing previews or inserting the user's queue.
-  if (r?.contents || r?.continuationContents || r?.onResponseReceivedActions) {
+  if (r?.contents || r?.continuationContents || r?.onResponseReceivedActions || r?.videoDetails) {
     filterAiChannels(r);
   }
   try {
