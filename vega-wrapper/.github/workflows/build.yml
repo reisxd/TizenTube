@@ -1,0 +1,15 @@
+name: Build VPKG
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: mobiledevops/vega-sdk-image:2.0.15159
+    steps:
+      - uses: actions/checkout@v4
+      - run: vega-build
+        working-directory: vega-wrapper
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vpkg
+          path: '**/build/**/*.vpkg'
+          if-no-files-found: error
