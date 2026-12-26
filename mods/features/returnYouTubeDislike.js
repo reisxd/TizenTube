@@ -1,3 +1,4 @@
+import { t } from 'i18next';
 import { configChangeEmitter, configRead } from '../config.js';
 import { onPlayer } from '../utils/Player.js';
 import { displayCount, createDislikeClient, playingVideo } from '../utils/dislikeCounts.js';
@@ -20,12 +21,37 @@ function votePair(watch) {
   return [up, down];
 }
 
+// TV creates the visual tooltip on focus and can refresh its text in place.
+// Leave the native button, accessible name and tooltip styling alone.
+function labelLikeAction(button) {
+  if (button.tagName !== 'YT-ICON-BUTTON') return;
+  const label = t('settings.options.ryd.like');
+  let original;
+  let text;
+  function sync() {
+    const tooltip = button.querySelector('div[aria-hidden="true"] > yt-formatted-string');
+    const node = tooltip?.firstChild;
+    if (node?.nodeType !== 3 || node.nextSibling || !/[0-9]/.test(node.data)) return;
+    original = node.data;
+    text = node;
+    node.data = label;
+  }
+  sync();
+  const observer = new MutationObserver(sync);
+  observer.observe(button, { childList: true, characterData: true, subtree: true });
+  return () => {
+    observer.disconnect();
+    if (text && text.data === label) text.data = original;
+  };
+}
+
 onPlayer(player => {
   let activeId = null;
   const marked = [];
   let observer = null;
   let generation = 0;
   let estimate = null;
+  let restoreTooltip;
 
   function mark(element, attribute, value) {
     element.setAttribute(attribute, value);
@@ -33,6 +59,8 @@ onPlayer(player => {
   }
 
   function clearLabel() {
+    restoreTooltip?.();
+    restoreTooltip = null;
     for (const [element, attribute] of marked) element.removeAttribute(attribute);
     marked.length = 0;
   }
@@ -42,6 +70,7 @@ onPlayer(player => {
     const pair = votePair(document.querySelector('ytlr-watch-default') || document);
     if (!pair) return;
     const full = configRead('fullDislikeCount');
+    if (estimate.likes !== null) restoreTooltip = labelLikeAction(pair[0]);
     const labels = [estimate.likes, estimate.dislikes].map(value =>
       value === null ? '' : displayCount(value, full));
     const group = pair[0].parentElement;

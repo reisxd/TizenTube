@@ -45,6 +45,7 @@
             },
             "ryd": {
                 "title": "Return YouTube Dislike",
+                "like": "Like",
                 "enable": "Show estimated dislike counts",
                 "privacy": "Shares video ID with RYD. No votes.",
                 "full": "Show full numbers"
