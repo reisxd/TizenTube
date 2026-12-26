@@ -14,7 +14,17 @@ import {
 } from '@amazon-devices/webview/dist/types/WebViewTypes';
 
 export const App = () => {
-  const webRef = useRef(null);
+  const webRef = useRef<any>(null);
+  const injectTizenTube = () => {
+    fetch('https://cdn.jsdelivr.net/npm/@foxreis/tizentube@1.15.2/dist/userScript.js')
+      .then(r => {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.text();
+      })
+      .then(code => webRef.current?.injectJavaScript(
+        'if (!window.__tt) { window.__tt = true;\n' + code + '\n} true;'))
+      .catch(e => console.error('TizenTube failed: ' + e));
+  };
   // By default splash screen is shown in app launch, as the splash
   // screen images are bundled in this app (assets/raw/ folder)
   // Declare that application wants to extend splash screen lifecycle
@@ -42,6 +52,7 @@ export const App = () => {
           console.info('Page loading completed...');
           // Hide the splash screen
           hideSplashScreenCallback();
+          injectTizenTube();
         }}
         onLoadStart={(_event: WebViewNavigationEvent) => {
           console.info('Page loading started...');
