@@ -16,14 +16,20 @@ import {
 export const App = () => {
   const webRef = useRef<any>(null);
   const injectTizenTube = () => {
+    const label = (expr: string) =>
+      "var d=document.getElementById('ttd')||document.body.appendChild(document.createElement('div'));d.id='ttd';d.style.cssText='position:fixed;top:40px;left:40px;z-index:2147483647;background:red;color:white;font-size:24px';d.textContent=" + expr + ";";
+    const run = (js: string) => webRef.current?.injectJavaScript(js + ' true;');
+    run(label("'TT: downloading'"));
     fetch('https://cdn.jsdelivr.net/npm/@foxreis/tizentube@1.15.2/dist/userScript.js')
       .then(r => {
         if (!r.ok) throw new Error('HTTP ' + r.status);
         return r.text();
       })
-      .then(code => webRef.current?.injectJavaScript(
-        'if (!window.__tt) { window.__tt = true;\n' + code + '\n} true;'))
-      .catch(e => console.error('TizenTube failed: ' + e));
+      .then(code => {
+        run(label("'TT: injecting'"));
+        run('try {\n' + code + '\n;' + label("'TT: ran'") + '} catch (e) {' + label("'TT error: ' + e.message") + '}');
+      })
+      .catch(e => run(label(JSON.stringify('TT download failed: ' + e.message))));
   };
   // By default splash screen is shown in app launch, as the splash
   // screen images are bundled in this app (assets/raw/ folder)
@@ -52,6 +58,7 @@ export const App = () => {
           console.info('Page loading completed...');
           // Hide the splash screen
           hideSplashScreenCallback();
+          injectTizenTube();
           injectTizenTube();
         }}
         onLoadStart={(_event: WebViewNavigationEvent) => {
