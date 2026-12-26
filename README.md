@@ -30,6 +30,7 @@ Follow the guide in the [Installation Guide](./docs/README.md).
 - ❗ **SponsorBlock Support**: Automatically skip sponsored segments in videos.
 - ⏭️ **Video Speed Control**: Adjust playback speed to your preference.
 - 🔺 **[DeArrow](https://dearrow.ajay.app/) Support**: Remove clickbait and misleading video titles.
+- **[Return YouTube Dislike](https://returnyoutubedislike.com/)** shows estimated dislikes on the player. Enabling it sends the playing video's ID to the service. Voting stays on YouTube.
 - ➕ **More to come!** Request features via [issues](https://github.com/reisxd/TizenTube/issues/new).
 
 ## 🌐 Community and Support 

@@ -77,6 +77,20 @@ test('honors rate limiting across videos and resumes after Retry-After', async (
   assert.equal(await read(b), 32);
 });
 
+test('caps requests per minute even without server backoff', async () => {
+  let time = 0;
+  let calls = 0;
+  const read = createDislikeClient(() => {
+    calls++;
+    return { ok: false, status: 404 };
+  }, () => time);
+  for (let i = 0; i < 105; i++) await read(a);
+  assert.equal(calls, 100);
+  time = 60000;
+  await read(b);
+  assert.equal(calls, 101);
+});
+
 test('a late response cannot follow navigation, disabling removes just the count', async t => {
   let id = a;
   const player = Object.assign(new EventTarget(), {

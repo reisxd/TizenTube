@@ -64,7 +64,7 @@ export function createDislikeClient(request = fetch, now = Date.now) {
   }
 
   return async function getCount(id) {
-    if (!VIDEO_ID.test(id)) return null;
+    if (typeof id !== 'string' || !VIDEO_ID.test(id)) return null;
     const time = now();
     const entry = cache.get(id);
     if (entry && entry.expires > time) return entry.count;

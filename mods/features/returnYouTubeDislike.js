@@ -15,7 +15,8 @@ function dislikeButton(watch) {
 
   // Some layouts render both actions in one Like control without individual keys.
   const group = watch.querySelector('ytlr-like-button-renderer, ytlr-redux-connect-ytlr-like-button-renderer');
-  const buttons = group?.querySelectorAll('yt-button-container, ytlr-button');
+  const containers = group?.querySelectorAll('yt-button-container');
+  const buttons = containers?.length === 2 ? containers : group?.querySelectorAll('ytlr-button');
   return buttons?.length === 2 && !buttons[0].contains(buttons[1]) ? buttons[1] : null;
 }
 
@@ -34,10 +35,10 @@ onPlayer(player => {
   }
 
   function show(count) {
-    const watch = document.querySelector('ytlr-watch-default');
-    const button = watch && dislikeButton(watch);
-    const target = button || watch?.querySelector('ytlr-watch-metadata [idomkey="title-text"], ytlr-video-title-tray [idomkey="title-text"]');
-    if (target === anchor) return;
+    const watch = document.querySelector('ytlr-watch-default') || document;
+    const button = dislikeButton(watch);
+    const target = button || watch.querySelector('ytlr-watch-metadata [idomkey="title-text"], ytlr-video-title-tray [idomkey="title-text"]');
+    if (target === anchor && target?.hasAttribute(button ? 'data-tt-ryd-count' : 'data-tt-ryd-summary')) return;
     clearLabel();
     if (!target) return;
     anchor = target;
@@ -62,12 +63,14 @@ onPlayer(player => {
     if (current !== generation || count === null || playingVideo(location.hash, player) !== id) return;
     const formatted = compactCount(count);
     show(formatted);
-    // YouTube remounts the controls after the response has arrived.
+    // The whole watch view can remount without a playback event. Skip unrelated
+    // DOM updates while the button still has its label.
     if (typeof MutationObserver !== 'undefined') {
-      observer = new MutationObserver(() => show(formatted));
-      observer.observe(document.querySelector('ytlr-watch-default') || document.body, {
-        childList: true, subtree: true
+      observer = new MutationObserver(() => {
+        if (anchor?.hasAttribute('data-tt-ryd-count') && document.body.contains(anchor)) return;
+        show(formatted);
       });
+      observer.observe(document.body, { childList: true, subtree: true });
     }
   }
 
