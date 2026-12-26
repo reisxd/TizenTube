@@ -226,6 +226,24 @@ export default function modernUI(update, parameters) {
             ]
         },
         {
+            name: t('settings.options.ryd.title'),
+            icon: 'DISLIKE',
+            value: null,
+            menuId: 'tt-ryd-settings',
+            menuHeader: {
+                title: t('settings.options.ryd.title'),
+                subtitle: 'https://returnyoutubedislike.com/'
+            },
+            options: [
+                {
+                    name: t('settings.options.ryd.enable'),
+                    subtitle: t('settings.options.ryd.privacy'),
+                    icon: 'DISLIKE',
+                    value: 'enableReturnYouTubeDislike'
+                }
+            ]
+        },
+        {
             name: t('settings.options.misc.title'),
             icon: 'SETTINGS',
             value: null,

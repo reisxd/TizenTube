@@ -155,3 +155,34 @@ div[idomkey="shadow"] {
 .ytContribIconHost::before {
     font-family: "YouTube Icons Outlined";
 }
+
+/* Generated labels keep the native button, focus target and click handler intact. */
+[data-tt-ryd-static] {
+    position: relative;
+}
+
+[data-tt-ryd-count]::after,
+[data-tt-ryd-summary]::before {
+    color: white;
+    background: rgba(0, 0, 0, 0.8);
+    font-size: 1.2rem;
+    font-weight: 500;
+    line-height: 1.3;
+    border-radius: .4rem;
+    padding: .15rem .45rem;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+[data-tt-ryd-count]::after {
+    content: attr(data-tt-ryd-count);
+    position: absolute;
+    bottom: calc(100% + .35rem);
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+[data-tt-ryd-summary]::before {
+    content: attr(data-tt-ryd-summary);
+    margin-right: .6rem;
+}

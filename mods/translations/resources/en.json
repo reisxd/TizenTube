@@ -43,6 +43,12 @@
                     "enableDAThumbnails": "Enable DeArrow Thumbnails"
                 }
             },
+            "ryd": {
+                "title": "Return YouTube Dislike",
+                "enable": "Show estimated dislike counts",
+                "privacy": "Sends the playing video's ID to Return YouTube Dislike. Your votes stay on YouTube.",
+                "estimate": "≈{{count}} dislikes"
+            },
             "misc": {
                 "title": "Miscellaneous Settings",
                 "options": {
