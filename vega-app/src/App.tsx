@@ -19,19 +19,17 @@ export const App = () => {
     const label = (expr: string) =>
       "var d=document.getElementById('ttd')||document.body.appendChild(document.createElement('div'));d.id='ttd';d.style.cssText='position:fixed;top:40px;left:40px;z-index:2147483647;background:red;color:white;font-size:24px';d.textContent=" + expr + ";";
     const run = (js: string) => webRef.current?.injectJavaScript(js + ' true;');
-    run(label("'TT: downloading'"));
     fetch('https://cdn.jsdelivr.net/npm/@foxreis/tizentube@1.15.2/dist/userScript.js')
       .then(r => {
         if (!r.ok) throw new Error('HTTP ' + r.status);
         return r.text();
       })
       .then(code => {
-        run(label("'TT: injecting'"));
         run("window.__ttc='';");
         for (let i = 0; i < code.length; i += 50000) {
           run('window.__ttc+=' + JSON.stringify(code.slice(i, i + 50000)) + ';');
         }
-        run('try {var r={createHTML:function(x){return x},createScript:function(x){return x},createScriptURL:function(x){return x}},c=window.__ttc;if(window.trustedTypes){var t;try{t=trustedTypes.createPolicy(\'default\',r)}catch(e){t=trustedTypes.createPolicy(\'tt\',r)}c=t.createScript(c)}(0,eval)(c);' + label("'TT: ran ' + window.__ttc.length") + '} catch (e) {' + label("'TT error: ' + e.message") + '}');
+        run('try {var r={createHTML:function(x){return x},createScript:function(x){return x},createScriptURL:function(x){return x}},c=window.__ttc;if(window.trustedTypes){var t;try{t=trustedTypes.createPolicy(\'default\',r)}catch(e){t=trustedTypes.createPolicy(\'tt\',r)}c=t.createScript(c)}(0,eval)(c);'} catch (e) {' + label("'TT error: ' + e.message") + '}');
       })
       .catch(e => run(label(JSON.stringify('TT download failed: ' + e.message))));
   };
