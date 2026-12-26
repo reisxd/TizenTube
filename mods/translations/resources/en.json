@@ -16,6 +16,16 @@
                 "githubSponsors": "GitHub Sponsors"
             },
             "adBlock": "Ad Block",
+            "aiChannelFilter": {
+                "title": "AI channel filter",
+                "enable": "Hide high-confidence AI channels",
+                "description": "Downloads AiSList and checks channels locally. Refresh the feed after the lists load.",
+                "warnlist": "Also hide moderate-confidence channels",
+                "warnlistDescription": "The warnlist may hide more channels by mistake.",
+                "home": "Filter Home",
+                "search": "Filter Search",
+                "suggestions": "Filter suggestions during playback"
+            },
             "sponsorblock": {
                 "title": "SponsorBlock Settings",
                 "options": {

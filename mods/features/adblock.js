@@ -4,6 +4,7 @@ import resolveCommand from '../resolveCommand.js';
 import { timelyAction, longPressData, MenuServiceItemRenderer, ShelfRenderer, TileRenderer, ButtonRenderer } from '../ui/ytUI.js';
 import { findFeedbackToken } from '../utils/innerTubeCalls.js';
 import { PatchSettings } from '../ui/customYTSettings.js';
+import { filterAiChannels } from './aiChannelFilter.js';
 import { t } from 'i18next';
 
 /**
@@ -18,6 +19,10 @@ import { t } from 'i18next';
 const origParse = JSON.parse;
 JSON.parse = function () {
   const r = origParse.apply(this, arguments);
+  // Filter server results before processing previews or inserting the user's queue.
+  if (r?.contents || r?.continuationContents || r?.onResponseReceivedActions) {
+    filterAiChannels(r);
+  }
   try {
     const adBlockEnabled = configRead('enableAdBlock');
     const signinReminderEnabled = configRead('enableSigninReminder');

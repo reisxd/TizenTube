@@ -93,6 +93,40 @@ export default function modernUI(update, parameters) {
             value: 'enableAdBlock'
         },
         {
+            name: t('settings.options.aiChannelFilter.title'),
+            icon: 'VISIBILITY_OFF',
+            value: null,
+            menuId: 'tt-ai-channel-filter',
+            menuHeader: {
+                title: t('settings.options.aiChannelFilter.title'),
+                subtitle: 'AiSList · Override92 · CC BY-NC 4.0\nhttps://github.com/Override92/AiSList'
+            },
+            options: [
+                {
+                    name: t('settings.options.aiChannelFilter.enable'),
+                    subtitle: t('settings.options.aiChannelFilter.description'),
+                    value: 'enableAiChannelFilter'
+                },
+                {
+                    name: t('settings.options.aiChannelFilter.warnlist'),
+                    subtitle: t('settings.options.aiChannelFilter.warnlistDescription'),
+                    value: 'aiChannelIncludeWarnlist'
+                },
+                {
+                    name: t('settings.options.aiChannelFilter.home'),
+                    value: 'aiChannelHome'
+                },
+                {
+                    name: t('settings.options.aiChannelFilter.search'),
+                    value: 'aiChannelSearch'
+                },
+                {
+                    name: t('settings.options.aiChannelFilter.suggestions'),
+                    value: 'aiChannelSuggestions'
+                }
+            ]
+        },
+        {
             name: t('settings.options.sponsorblock.title'),
             icon: 'MONEY_HAND',
             value: null,
