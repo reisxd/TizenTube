@@ -47,8 +47,7 @@
                 "title": "Return YouTube Dislike",
                 "enable": "Show estimated dislike counts",
                 "privacy": "Shares video ID with RYD. No votes.",
-                "full": "Show full numbers",
-                "estimate": "≈{{count}} dislikes"
+                "full": "Show full numbers"
             },
             "misc": {
                 "title": "Miscellaneous Settings",

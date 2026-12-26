@@ -5,7 +5,7 @@ import { compactCount, createDislikeClient, playingVideo } from '../utils/dislik
 const a = 'a-b_1234567';
 const b = 'b-b_1234567';
 const votes = (id, dislikes, deleted = false) => ({
-  ok: true, json: async () => ({ id, dislikes, deleted })
+  ok: true, json: async () => ({ id, likes:7900, dislikes, deleted })
 });
 
 test('only the currently playing or paused watch video is eligible', () => {
@@ -27,7 +27,7 @@ test('compact estimates keep zero and round to the next unit', () => {
     ['0', '12', '999', '1K', '12.4K', '1M', '4B']);
 });
 
-test('full estimates use locale separators and keep the estimate marker', async () => {
+test('full estimates use locale separators', async () => {
   const { displayCount } = await import('../utils/dislikeCounts.js');
   assert.equal(displayCount(454128,true,'en-US'), '454,128');
   assert.equal(displayCount(454128,false), '454.1K');
@@ -37,7 +37,7 @@ test('one bounded retry on a transient failure, cancelled on navigation', async 
   let attempts = 0;
   const request = async id => ++attempts % 2 ? {ok:false,status:503} : votes(id.slice(-11), 7);
   const read = createDislikeClient(request,Date.now,async () => {});
-  assert.equal(await read(a,()=>true), 7);
+  assert.deepEqual(await read(a,()=>true), {likes:7900, dislikes:7});
   assert.equal(await read(b,()=>false), null);
   assert.equal(attempts,3);
 });
@@ -50,9 +50,10 @@ test('deduplicates requests and caches valid results for five minutes', async ()
     return votes(a, 0);
   }, () => clock);
   assert.equal(await read('bad&param=1'), null);
-  assert.deepEqual(await Promise.all([read(a), read(a)]), [0, 0]);
+  const counts = {likes:7900, dislikes:0};
+  assert.deepEqual(await Promise.all([read(a), read(a)]), [counts, counts]);
   clock = 299999;
-  assert.equal(await read(a), 0);
+  assert.deepEqual(await read(a), counts);
   assert.equal(requests.length, 1);
   const [url, options] = requests[0];
   assert.equal(url, 'https://returnyoutubedislikeapi.com/votes?videoId=' + a);
@@ -89,7 +90,7 @@ test('honors rate limiting across videos and resumes after Retry-After', async (
   assert.equal(await read(b), null);
   assert.equal(requests, 1);
   clock++;
-  assert.equal(await read(b), 32);
+  assert.deepEqual(await read(b), {likes:7900, dislikes:32});
 });
 
 test('caps requests per minute even without server backoff', async () => {
@@ -117,7 +118,10 @@ test('a late response cannot follow navigation, disabling removes just the count
     setAttribute: (key, value) => attrs.set(key, value),
     removeAttribute: key => attrs.delete(key)
   };
-  const watch = { querySelector: () => button };
+  const other = new Map();
+  const like = {setAttribute:(k,v)=>other.set(k,v),removeAttribute:k=>other.delete(k)};
+  const watch = { querySelector: selector =>
+    selector.includes('like-dislike-container') ? null : selector.includes('dislike') ? button : like };
   const respond = new Map();
   const win = Object.assign(new EventTarget(), { localStorage: { 'ytaf-configuration': '{}' } });
   const globals = {
@@ -141,10 +145,12 @@ test('a late response cannot follow navigation, disabling removes just the count
   win.dispatchEvent(new Event('hashchange'));
   respond.get(b)(votes(b, 4200));
   await new Promise(setImmediate);
-  assert.equal(attrs.get('data-tt-ryd-count'), '≈4.2K');
+  assert.equal(attrs.get('data-tt-ryd-count'), '4.2K');
+  assert.equal(other.get('data-tt-ryd-count'), '7.9K');
   respond.get(a)(votes(a, 50));
   await new Promise(setImmediate);
-  assert.equal(attrs.get('data-tt-ryd-count'), '≈4.2K');
+  assert.equal(attrs.get('data-tt-ryd-count'), '4.2K');
   configWrite('enableReturnYouTubeDislike', false);
   assert.equal(attrs.size, 0);
+  assert.equal(other.size, 0);
 });

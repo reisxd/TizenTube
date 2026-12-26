@@ -1,4 +1,3 @@
-import { t } from 'i18next';
 import { configChangeEmitter, configRead } from '../config.js';
 import { onPlayer } from '../utils/Player.js';
 import { displayCount, createDislikeClient, playingVideo } from '../utils/dislikeCounts.js';
@@ -6,51 +5,61 @@ import { displayCount, createDislikeClient, playingVideo } from '../utils/dislik
 const setting = 'enableReturnYouTubeDislike';
 const getCount = createDislikeClient();
 
-function dislikeButton(watch) {
-  const button = watch.querySelector(
-    'ytlr-dislike-button-renderer, [idomkey="TRANSPORT_CONTROLS_BUTTON_TYPE_DISLIKE"], ' +
-    '[idomkey="dislike-button"], ytlr-like-button-renderer [idomkey="dislike"]'
-  );
-  if (button) return button;
-
-  // Some layouts render both actions in one Like control without individual keys.
-  const group = watch.querySelector('ytlr-like-button-renderer, ytlr-redux-connect-ytlr-like-button-renderer');
-  const containers = group?.querySelectorAll('yt-button-container');
-  const buttons = containers?.length === 2 ? containers : group?.querySelectorAll('ytlr-button');
-  return buttons?.length === 2 && !buttons[0].contains(buttons[1]) ? buttons[1] : null;
+function votePair(watch) {
+  const group = watch.querySelector('[idomkey="like-dislike-container"]') || watch;
+  let down = group.querySelector('[idomkey="dislike-button"], [idomkey="TRANSPORT_CONTROLS_BUTTON_TYPE_DISLIKE"], ytlr-dislike-button-renderer');
+  let up = group.querySelector('[idomkey="like-button"], [idomkey="TRANSPORT_CONTROLS_BUTTON_TYPE_LIKE"]');
+  if (!up || !down) {
+    const renderer = watch.querySelector('ytlr-like-button-renderer, ytlr-redux-connect-ytlr-like-button-renderer');
+    const containers = renderer?.querySelectorAll('yt-button-container');
+    const buttons = containers?.length === 2 ? containers : renderer?.querySelectorAll('ytlr-button');
+    if (buttons?.length !== 2) return null;
+    [up, down] = buttons;
+  }
+  if (up === down || up.parentElement !== down.parentElement) return null;
+  return [up, down];
 }
 
 onPlayer(player => {
   let activeId = null;
-  let anchor = null;
+  const marked = [];
   let observer = null;
   let generation = 0;
   let estimate = null;
 
+  function mark(element, attribute, value) {
+    element.setAttribute(attribute, value);
+    marked.push([element, attribute]);
+  }
+
   function clearLabel() {
-    if (!anchor) return;
-    anchor.removeAttribute('data-tt-ryd-count');
-    anchor.removeAttribute('data-tt-ryd-static');
-    anchor.removeAttribute('data-tt-ryd-summary');
-    anchor = null;
+    for (const [element, attribute] of marked) element.removeAttribute(attribute);
+    marked.length = 0;
   }
 
   function show() {
     if (estimate === null) return;
-    const count = displayCount(estimate, configRead('fullDislikeCount'));
-    const watch = document.querySelector('ytlr-watch-default') || document;
-    const button = dislikeButton(watch);
-    const target = button || watch.querySelector('ytlr-watch-metadata [idomkey="title-text"], ytlr-video-title-tray [idomkey="title-text"]');
-    if (target === anchor && target?.hasAttribute(button ? 'data-tt-ryd-count' : 'data-tt-ryd-summary')) return;
-    clearLabel();
-    if (!target) return;
-    anchor = target;
-    if (button) {
-      if (getComputedStyle(button).position === 'static') button.setAttribute('data-tt-ryd-static', '');
-      button.setAttribute('data-tt-ryd-count', '≈' + count);
-    } else {
-      target.setAttribute('data-tt-ryd-summary', t('settings.options.ryd.estimate', { count }));
+    const pair = votePair(document.querySelector('ytlr-watch-default') || document);
+    if (!pair) return;
+    const full = configRead('fullDislikeCount');
+    const labels = [estimate.likes, estimate.dislikes].map(value =>
+      value === null ? '' : displayCount(value, full));
+    const group = pair[0].parentElement;
+    if (group) {
+      mark(group, 'data-tt-ryd-pair', full ? 'full' : 'compact');
+      if (labels.join('').length > (full ? 17 : 11)) mark(group, 'data-tt-ryd-dense', '');
+      // YouTube puts the vote pair and ancillary buttons on one shared background.
+      const host = group.closest('ytlr-redux-connect-ytlr-like-button-renderer');
+      if (host?.parentElement?.tagName === 'DIV' && host.nextElementSibling) {
+        mark(host, 'data-tt-ryd-host', '');
+        mark(host.parentElement, 'data-tt-ryd-bar', '');
+      }
     }
+    pair.forEach((button, i) => {
+      const target = button.querySelector?.('yt-button-container') || button;
+      mark(button, 'data-tt-ryd-side', i ? 'down' : 'up');
+      if (labels[i]) mark(target, 'data-tt-ryd-count', labels[i]);
+    });
   }
 
   async function update() {
@@ -72,7 +81,9 @@ onPlayer(player => {
     // DOM updates while the button still has its label.
     if (typeof MutationObserver !== 'undefined') {
       observer = new MutationObserver(() => {
-        if (anchor?.hasAttribute('data-tt-ryd-count') && document.body.contains(anchor)) return;
+        if (marked.length && marked.every(([element, attr]) =>
+          document.body.contains(element) && element.hasAttribute(attr))) return;
+        clearLabel();
         show();
       });
       observer.observe(document.body, { childList: true, subtree: true });

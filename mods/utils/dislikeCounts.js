@@ -61,8 +61,10 @@ export function createDislikeClient(request = fetch, now = Date.now,
       const data = await Promise.race([expired, response.json()]);
       if (data?.id !== id || data.deleted || !Number.isSafeInteger(data.dislikes) || data.dislikes < 0) return null;
       if (cache.size >= 50) cache.delete(cache.keys().next().value);
-      cache.set(id, { count: data.dislikes, expires: now() + 5 * MINUTE });
-      return data.dislikes;
+      const likes = Number.isSafeInteger(data.likes) && data.likes >= 0 ? data.likes : null;
+      const counts = { likes, dislikes: data.dislikes };
+      cache.set(id, { counts, expires: now() + 5 * MINUTE });
+      return counts;
     } catch (_) {
       return transient;
     } finally {
@@ -96,7 +98,7 @@ export function createDislikeClient(request = fetch, now = Date.now,
   return async function getCount(id, stillPlaying) {
     if (typeof id !== 'string' || !VIDEO_ID.test(id)) return null;
     const entry = cache.get(id);
-    if (entry && entry.expires > now()) return entry.count;
+    if (entry && entry.expires > now()) return entry.counts;
     if (pending.has(id)) return pending.get(id);
     const result = load(id, stillPlaying);
     pending.set(id, result);

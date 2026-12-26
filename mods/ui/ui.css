@@ -156,34 +156,88 @@ div[idomkey="shadow"] {
     font-family: "YouTube Icons Outlined";
 }
 
-/* Generated labels keep the native button, focus target and click handler intact. */
-[data-tt-ryd-static] {
+/* Keep YouTube's native focus, rating state and click handlers on both halves. */
+[data-tt-ryd-bar] {
+    background: transparent !important;
+}
+
+[data-tt-ryd-host] {
+    margin-inline-end: .5rem;
+}
+
+[data-tt-ryd-host] ~ * {
+    background: #373737;
+    display: inline-block;
+    vertical-align: top;
+}
+
+[data-tt-ryd-host] + * { border-radius: 2rem 0 0 2rem; }
+[data-tt-ryd-host] ~ :last-child { border-top-right-radius: 2rem; border-bottom-right-radius: 2rem; }
+
+[data-tt-ryd-pair] {
+    display: inline-flex !important;
+    align-items: center;
+    vertical-align: top;
+    background: linear-gradient(#343434, #252525);
+    border-radius: 2rem;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.14);
+    white-space: nowrap;
+}
+
+[data-tt-ryd-pair] > [data-tt-ryd-side] {
+    width: auto !important;
+    flex: none;
     position: relative;
 }
 
-[data-tt-ryd-count]::after,
-[data-tt-ryd-summary]::before {
-    color: white;
-    background: rgba(0, 0, 0, 0.8);
-    font-size: 1.2rem;
-    font-weight: 500;
-    line-height: 1.3;
-    border-radius: .4rem;
-    padding: .15rem .45rem;
-    white-space: nowrap;
+[data-tt-ryd-pair] > [data-tt-ryd-side="down"]::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    left: 0;
+    top: 20%;
+    height: 60%;
+    width: 2px;
+    background: rgba(255,255,255,.26);
     pointer-events: none;
+}
+
+[data-tt-ryd-pair] [data-tt-ryd-count] {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center;
+    vertical-align: top;
+    width: auto !important;
+    height: 3rem;
+    padding: 0 .78rem !important;
+    box-sizing: border-box;
+    border-radius: 2rem;
+}
+
+[data-tt-ryd-count] > div {
+    display: flex !important;
+    width: auto !important;
+    height: auto !important;
+    align-items: center;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+[data-tt-ryd-count] yt-button-graphic {
+    margin: 0 !important;
 }
 
 [data-tt-ryd-count]::after {
     content: attr(data-tt-ryd-count);
-    position: absolute;
-    /* Reserve space for the seek rail above the transport controls. */
-    bottom: calc(100% + 3.5rem);
-    left: 50%;
-    transform: translateX(-50%);
+    position: static !important;
+    display: inline-block;
+    margin-inline-start: .46rem;
+    font: 600 1.02rem/1 "Roboto", sans-serif;
+    color: inherit;
+    pointer-events: none;
 }
 
-[data-tt-ryd-summary]::before {
-    content: attr(data-tt-ryd-summary);
-    margin-right: .6rem;
-}
+[data-tt-ryd-pair="full"] [data-tt-ryd-count] { padding: 0 .48rem !important; }
+[data-tt-ryd-pair="full"] [data-tt-ryd-count]::after { font-size: .85rem; }
+[data-tt-ryd-pair][data-tt-ryd-dense] [data-tt-ryd-count] { padding: 0 .35rem !important; }
+[data-tt-ryd-pair="full"][data-tt-ryd-dense] [data-tt-ryd-count]::after { font-size: .72rem; }
