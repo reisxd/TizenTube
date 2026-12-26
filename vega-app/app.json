@@ -1,0 +1,5 @@
+{
+  "//": "The declared app name must follow this pattern to be KRL-compatible",
+  "name": "com.marcosbombi.tizentube.main",
+  "displayName": "TizenTube"
+}

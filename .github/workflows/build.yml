@@ -1,12 +1,15 @@
 name: Build VPKG
-on: [push]
+on: [push, workflow_dispatch]
 jobs:
-  generate:
+  build:
     runs-on: ubuntu-latest
     container: mobiledevops/vega-sdk-image:2.0.15159
     steps:
-      - run: mkdir gen && cd gen && vega project generate --template vegaWebview --name TizenTube --packageId com.marcosbombi.tizentube
+      - uses: actions/checkout@v4
+      - run: vega-build
+        working-directory: vega-app
       - uses: actions/upload-artifact@v4
         with:
-          name: template
-          path: gen
+          name: vpkg
+          path: 'vega-app/build/**/*.vpkg'
+          if-no-files-found: error
