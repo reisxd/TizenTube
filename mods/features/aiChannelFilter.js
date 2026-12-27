@@ -4,6 +4,7 @@ import { createUploaderIndex, filterFeed, moderateSetting, uploaderLabel } from 
 
 const highConfidence = [createAiList('blocklist_channelids'), createAiList('blocklist')];
 const moderateConfidence = [createAiList('warnlist_channelids'), createAiList('warnlist')];
+const RETRY_MS = 60 * 1000;
 let active = [];
 let timer;
 let revision = 0;
@@ -36,12 +37,17 @@ export function recordHidden(channels, count) {
   try { window.localStorage[statsKey] = JSON.stringify(stats); } catch (_) {}
 }
 
+function isAllowed(key, allowed) {
+  const other = uploaders.alias(key);
+  return allowed.some(entry => [entry.key, entry.alias].some(value => value && (value === key || value === other)));
+}
+
 export function toggleAllowed(key) {
   const allowed = configRead('aiAllowedUploaders');
   if (allowed.some(entry => entry.key === key)) {
     configWrite('aiAllowedUploaders', allowed.filter(entry => entry.key !== key));
   } else if (recent.has(key)) {
-    configWrite('aiAllowedUploaders', allowed.concat({key, label:recent.get(key)}));
+    configWrite('aiAllowedUploaders', allowed.concat({key, alias:uploaders.alias(key), label:recent.get(key)}));
   }
 }
 
@@ -55,13 +61,13 @@ export function filterStatus() {
     updated: lists.length ? Math.min(...lists.map(list => list.updated)) : 0,
     allowed,
     recent: Array.from(recent, ([key,label]) => ({key,label})).reverse()
-      .filter(item => !allowed.some(entry => entry.key === item.key)),
+      .filter(item => !isAllowed(item.key, allowed)),
     daily: Object.values(stats.minutes).reduce((sum,n) => sum+n,0),
     total: stats.total
   };
 }
 
-export async function updateLists(force = false) {
+export async function updateLists(force = false, attempt = 0) {
   clearTimeout(timer);
   const current = ++revision;
   active = [];
@@ -76,8 +82,11 @@ export async function updateLists(force = false) {
   await Promise.all(active.map(list => list.load(() => active.indexOf(list) !== -1, force)));
   if (revision !== current) return;
   // Schedule from the original download time, including when restoring a cached list.
-  const next = Math.min(...active.map(list => list.remaining() || REFRESH_MS));
-  timer = setTimeout(updateLists, next);
+  // A failed list has no time left, so retry it after 1, 2, 4... minutes.
+  const retry = Math.min(REFRESH_MS, RETRY_MS * Math.pow(2, attempt));
+  const failed = active.some(list => !list.remaining());
+  const next = Math.min(...active.map(list => list.remaining() || retry));
+  timer = setTimeout(() => updateLists(false, failed ? attempt + 1 : 0), next);
 }
 
 configChangeEmitter.addEventListener('configChange', event => {
@@ -96,7 +105,7 @@ export function filterAiChannels(response) {
     let count = 0;
     const allowed = configRead('aiAllowedUploaders');
     filterFeed(response, location.hash, configRead, (key, row) => {
-      if (!lists.some(list => list.has(key)) || allowed.some(entry => entry.key === key)) return false;
+      if (!lists.some(list => list.has(key)) || isAllowed(key, allowed)) return false;
       hidden.set(key, uploaderLabel(row) || key);
       count++;
       return true;

@@ -43,3 +43,30 @@ test('exceptions persist, recent channels stay in memory and daily statistics ex
   toggleAllowed(id);
   assert.equal(filterStatus().allowed.length,0);
 });
+
+const channelId = 'UC' + 'e'.repeat(22);
+const link = {browseId:channelId, canonicalBaseUrl:'/@SampleChannel'};
+const card = (text, browseEndpoint) => ({lockupViewModel:{contentType:'LOCKUP_CONTENT_TYPE_VIDEO',
+  metadata:{lockupMetadataViewModel:{metadata:{contentMetadataViewModel:{metadataRows:[{metadataParts:[
+    {text:{content:text, commandRuns:browseEndpoint && [{onTap:{innertubeCommand:{browseEndpoint}}}]}}
+  ]}]}}}}
+}});
+
+test('a channel ID and handle are paired only while the evidence agrees', () => {
+  const index = createUploaderIndex();
+  assert.equal(uploaderKey(card('Sample', link), index), channelId);
+  assert.equal(index.alias(channelId), '@samplechannel');
+  assert.equal(index.alias('@samplechannel'), channelId);
+  uploaderKey(card('Other', {...link, browseId:'UC' + 'f'.repeat(22)}), index);
+  assert.equal(index.alias('@samplechannel'), undefined);
+  assert.equal(index.alias(channelId), undefined);
+});
+
+test('a handle-only card is paired through a video whose channel ID is known', () => {
+  const index = createUploaderIndex();
+  const video = card('@SampleChannel');
+  video.lockupViewModel.contentId = 'a-b_1234567';
+  index.remember('a-b_1234567', channelId);
+  assert.equal(uploaderKey(video, index), '@samplechannel');
+  assert.equal(index.alias('@samplechannel'), channelId);
+});

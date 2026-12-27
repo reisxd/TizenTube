@@ -204,3 +204,12 @@ test('four-hour cache survives restart, malformed updates, network failure and q
   await memoryOnly.load();
   assert.ok(memoryOnly.has(safe));
 });
+
+test('a few unreadable lines or a slightly wrong total do not discard a list', async () => {
+  const ids = Array.from({length:20}, (_, i) => 'UC' + String(i).padStart(22, '0'));
+  const parse = (total, lines) => parseList('! Total Channels: ' + total + '\n' + lines.join('\n'), true);
+  assert.deepEqual([...await parse(21, ids)], ids);
+  assert.deepEqual([...await parse(20, ids.concat('# note'))], ids);
+  assert.equal(await parse(40, ids), null, 'a truncated download is still rejected');
+  assert.equal(await parse(20, ids.concat(Array(20).fill('<p>'))), null, 'a mostly unreadable file is still rejected');
+});

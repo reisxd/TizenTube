@@ -18,12 +18,25 @@ function inPlaylist(command, musicId) {
 // this session, without sending a video lookup or matching display names.
 export function createUploaderIndex() {
   const seen = new Map();
+  const aliases = new Map();
+  // Conflicting evidence leaves an entry unusable instead of picking a side.
+  function save(map, id, key) {
+    if (!map.has(id) && map.size >= 1500) map.delete(map.keys().next().value);
+    map.set(id, map.has(id) && map.get(id) !== key ? null : key);
+  }
   return {
     get: id => seen.get(id),
     remember(id, key) {
-      if (!/^[\w-]{11}$/.test(id || '') || !isChannelId(key)) return;
-      if (!seen.has(id) && seen.size >= 1500) seen.delete(seen.keys().next().value);
-      seen.set(id, seen.has(id) && seen.get(id) !== key ? null : key);
+      if (/^[\w-]{11}$/.test(id || '') && isChannelId(key)) save(seen, id, key);
+    },
+    // Cards can identify the same channel by ID or by handle.
+    link(id, handle) {
+      save(aliases, id, handle);
+      save(aliases, handle, id);
+    },
+    alias(key) {
+      const other = aliases.get(key);
+      return other && aliases.get(other) === key ? other : undefined;
     }
   };
 }
@@ -80,12 +93,12 @@ export function uploaderKey(item, index) {
     for (const run of byline.commandRuns) readLink(run?.onTap?.innertubeCommand);
   }
   if (ids.size > 1 || handles.size > 1) return null;
-  if (ids.size) {
-    const key = ids.values().next().value;
-    index?.remember(videoId, key);
-    return key;
-  }
-  return handles.size ? handles.values().next().value : index?.get(videoId) || null;
+  const id = ids.values().next().value;
+  const handle = handles.values().next().value;
+  if (id) index?.remember(videoId, id);
+  const known = id || index?.get(videoId);
+  if (known && handle) index?.link(known, handle);
+  return id || handle || known || null;
 }
 
 export function uploaderLabel(row) {

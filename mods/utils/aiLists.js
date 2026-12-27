@@ -20,17 +20,21 @@ export async function parseList(text, ids) {
   const entries = new Set();
   const total = text.match(/^! Total Channels:\s*(\d+)/m);
   let count = 0;
+  let skipped = 0;
   for (let i = 0; i < lines.length; i++) {
     // Large lists can take several frames to index on a TV.
     if (i && i % 4096 === 0) await new Promise(resolve => setTimeout(resolve, 0));
     const value = lines[i].trim();
     if (!value || value[0] === '!') continue;
     const entry = isChannelId(value) ? value : !ids && normalizeHandle(value);
-    if (!entry) return null;
-    entries.add(entry);
-    count++;
+    if (entry) {
+      entries.add(entry);
+      count++;
+    } else skipped++;
   }
-  if (!count || (total && count !== Number(total[1]))) return null;
+  // Tolerate a few bad lines, but not a truncated or unrelated download.
+  const expected = Math.max(count + skipped, total ? Number(total[1]) : 0);
+  if (!count || count < expected * 0.9) return null;
   return entries;
 }
 
