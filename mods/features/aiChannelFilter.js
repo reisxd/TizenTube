@@ -12,6 +12,7 @@ let revision = 0;
 let uploaders = createUploaderIndex();
 let lookUp = createUploaderLookup(uploaders.answer);
 let holding = false;
+let loading;
 const recent = new Map();
 const statsKey = 'tt-aislist-counts-v1';
 let stats = { total: 0, minutes: {} };
@@ -84,7 +85,8 @@ export async function updateLists(force = false, attempt = 0) {
   active = configRead('aiChannelIncludeWarnlist') ? highConfidence.concat(moderateConfidence) : highConfidence;
 
   holdHome();
-  await Promise.all(active.map(list => list.load(() => active.indexOf(list) !== -1, force)));
+  loading = Promise.all(active.map(list => list.load(() => active.indexOf(list) !== -1, force)));
+  await loading;
   if (revision !== current) return;
   // Schedule from the original download time, including when restoring a cached list.
   // A failed list has no time left, so retry it after 1, 2, 4... minutes.
@@ -100,13 +102,14 @@ configChangeEmitter.addEventListener('configChange', event => {
 });
 updateLists();
 
-// Home cards usually omit the uploader. Returns a promise only when there is
-// something to look up, so other responses are not delayed.
+// Home cards usually omit the uploader, and Home can arrive before the lists.
+// Returns a promise only when something is missing, so nothing else is delayed.
 function completeHome(response) {
-  if (!isHome(location.hash) || !configRead('aiChannelHome') || !active.some(list => list.status().updated)) return;
+  if (!active.length || !isHome(location.hash) || !configRead('aiChannelHome')) return;
   filterAiChannels(response);
-  if (!uploaders.missing.size) return;
-  return lookUp(Array.from(uploaders.missing)).then(() => filterAiChannels(response));
+  const lists = active.every(list => list.status().updated) ? null : loading;
+  if (!uploaders.missing.size && !lists) return;
+  return lookUp(Array.from(uploaders.missing), lists).then(() => filterAiChannels(response));
 }
 
 // YouTube's client may not exist yet when this script starts, so try again later.

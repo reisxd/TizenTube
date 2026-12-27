@@ -21,17 +21,20 @@ const sent = [];
 const answers = {};
 const localStorage = {'ytaf-configuration':JSON.stringify({enableAiChannelFilter:true})};
 // The app's client returns an observable that sends one response and completes.
-const client = {fetch: () => ({subscribe(observer, error, complete) {
+const createClient = () => ({fetch: () => ({subscribe(observer, error, complete) {
   const target = typeof observer === 'function' ? {next:observer, error, complete} : observer;
   target.next?.(next);
   target.complete?.();
   return subscription;
-}})};
+}})});
+const client = createClient();
+let listDelay = 0;
 globalThis.window = {localStorage, _yttv:{app:{mappings:{get:name => name === 'KabukiInnerTubeClient' ? {type:'mapping', value:client} : undefined}}}};
 globalThis.location = {hash:'#/'};
 globalThis.fetch = async (url, options) => {
   url = new URL(url);
   if (url.hostname === 'raw.githubusercontent.com') {
+    if (listDelay) await wait(listDelay);
     return new Response(url.pathname.includes('channelids') ? channelId : '@Blocked\n@caf%C3%A9');
   }
   assert.equal(url.origin + url.pathname, 'https://www.youtube.com/oembed');
@@ -49,11 +52,11 @@ await updateLists();
 // Turning the filter off also stops its refresh timer.
 after(() => configWrite('enableAiChannelFilter', false));
 
-function browse(response, path = '/youtubei/v1/browse') {
+function browse(response, path = '/youtubei/v1/browse', source = client) {
   next = response;
   sent.length = 0;
   const events = [];
-  return new Promise(resolve => client.fetch({path}).subscribe({
+  return new Promise(resolve => source.fetch({path}).subscribe({
     next: value => { events.push('next'); home = value; },
     complete: () => { events.push('complete'); resolve(events); }
   }));
@@ -97,6 +100,21 @@ test('a slow lookup shows Home anyway and applies next time', async () => {
   await wait(20);
   await browse(page('slowvideo01', 'ordinary001'));
   assert.deepEqual(shown(home), ['ordinary001']);
+});
+
+test('Home waits for lists that are still loading, within the same limit', async t => {
+  const app = window._yttv;
+  t.after(() => { window._yttv = app; listDelay = 0; });
+  for (const [delay, expected] of [[200, ['ordinary001']], [2500, ['blocked0001', 'ordinary001']]]) {
+    const source = createClient();
+    window._yttv = {app:{mappings:{get:() => source}}};
+    listDelay = delay;
+    await import('../features/aiChannelFilter.js?delay=' + delay);
+    const started = Date.now();
+    await browse(page('blocked0001', 'ordinary001'), undefined, source);
+    assert.deepEqual(shown(home), expected);
+    assert.ok(Date.now() - started < 2000);
+  }
 });
 
 test('other pages, other requests and a disabled filter send no lookups', async t => {

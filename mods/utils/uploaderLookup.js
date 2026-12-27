@@ -21,8 +21,8 @@ export function createUploaderLookup(save) {
   }
 
   // Slow answers still count the next time the video appears.
-  return ids => {
-    if (Date.now() < pausedUntil) return Promise.resolve();
+  return (ids, other) => {
+    if (Date.now() < pausedUntil) ids = [];
     for (const id of ids) {
       if (asked.has(id)) continue;
       if (asked.size >= 1500) asked.delete(asked.keys().next().value);
@@ -30,7 +30,7 @@ export function createUploaderLookup(save) {
     }
     let timer;
     const expired = new Promise(resolve => { timer = setTimeout(resolve, LOOKUP_WAIT_MS); });
-    return Promise.race([expired, Promise.all(ids.map(id => asked.get(id)))]).then(() => clearTimeout(timer));
+    return Promise.race([expired, Promise.all(ids.map(id => asked.get(id)).concat(other))]).then(() => clearTimeout(timer));
   };
 }
 

@@ -26,7 +26,7 @@ Follow the guide in the [Installation Guide](./docs/README.md).
 
 ## ✨ Features
 - 📺 **Picture-in-Picture Mode**
-- **AI channel filter** uses [AiSList](https://github.com/Override92/AiSList) by Override92 and contributors ([CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)). Enable it in TizenTube Settings to filter Home, Search and playback suggestions. Matching happens locally when feeds load. The optional warnlist includes less certain matches.
+- **AI channel filter** uses [AiSList](https://github.com/Override92/AiSList) by Override92 and contributors ([CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)). Enable it in TizenTube Settings to filter Home, Search and playback suggestions. Matching happens locally when feeds load. Home rarely names the channel, so the filter asks YouTube which channel uploaded those videos. The optional warnlist includes less certain matches.
 - 🛑 **Ad Blocker**: Enjoy your favourite streaming website without interruptions from ads.
 - ❗ **SponsorBlock Support**: Automatically skip sponsored segments in videos.
 - ⏭️ **Video Speed Control**: Adjust playback speed to your preference.
