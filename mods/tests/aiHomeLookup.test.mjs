@@ -76,6 +76,19 @@ test('Home waits for missing uploaders and hides listed ones before the page rec
   assert.deepEqual(sent, [], 'known videos are not looked up again');
 });
 
+test('a music video with its own radio queue is looked up, but playlists and other mixes are not', async () => {
+  answers.musicvid001 = () => '@Blocked';
+  const response = page('musicvid001', 'musicvid002', 'musicvid003');
+  const items = response.contents.tvBrowseRenderer.content.tvSurfaceContentRenderer.content.sectionListRenderer.contents[0]
+    .shelfRenderer.content.horizontalListRenderer.items;
+  ['RDmusicvid001', 'PLsaved', 'RDordinary001'].forEach((playlistId, i) => {
+    items[i].tileRenderer.onSelectCommand.watchEndpoint.playlistId = playlistId;
+  });
+  await browse(response);
+  assert.deepEqual(sent, ['musicvid001']);
+  assert.deepEqual(shown(home), ['musicvid002', 'musicvid003']);
+});
+
 test('a function subscriber still receives the response', async () => {
   next = page('blocked0001', 'ordinary001');
   await new Promise(resolve => client.fetch({path:'/youtubei/v1/browse'}).subscribe(value => { home = value; resolve(); }));

@@ -5,13 +5,13 @@ export function moderateSetting(response, hash) {
   return /^#\/search(?:[/?]|$)/.test(hash) ? 'aiChannelWarnSearch' : 'aiChannelWarnHome';
 }
 
-function inPlaylist(command, musicId) {
+function inPlaylist(command, contentId) {
   const watch = command?.watchEndpoint;
-  // A single music result can start its own auto-generated radio queue.
-  const radio = musicId && watch?.videoId === musicId && watch.playlistId === 'RD' + musicId;
+  // A single music video can start its own auto-generated radio queue.
+  const radio = contentId && watch?.videoId === contentId && watch.playlistId === 'RD' + contentId;
   if ((watch?.playlistId && !radio) || command?.watchPlaylistEndpoint) return true;
   const commands = command?.commandExecutorCommand?.commands;
-  return Array.isArray(commands) && commands.some(child => inPlaylist(child, musicId));
+  return Array.isArray(commands) && commands.some(child => inPlaylist(child, contentId));
 }
 
 // Some Home cards have only a video ID. Reuse exact associations seen or looked
@@ -57,7 +57,7 @@ export function uploaderKey(item, index) {
   const lockupMetadata = lockup?.metadata?.lockupMetadataViewModel;
   const context = lockup?.rendererContext?.commandContext;
   const command = tile?.onSelectCommand || context?.onTap?.innertubeCommand;
-  if (inPlaylist(command, lockup?.contentType === 'LOCKUP_CONTENT_TYPE_MUSIC' && lockup.contentId)) return null;
+  if (inPlaylist(command, (tile || lockup)?.contentId)) return null;
   const videoId = command?.watchEndpoint?.videoId || tile?.contentId || lockup?.contentId;
   if (tile) {
     if (!videoId || (tile.contentType && !/^TILE_CONTENT_TYPE_(VIDEO|SHORTS|MUSIC)$/.test(tile.contentType))) return null;
