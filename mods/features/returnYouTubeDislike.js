@@ -2,9 +2,21 @@ import { t } from 'i18next';
 import { configChangeEmitter, configRead } from '../config.js';
 import { onPlayer } from '../utils/Player.js';
 import { displayCount, createDislikeClient, playingVideo } from '../utils/dislikeCounts.js';
+import { createVoteClient, watchVotes } from '../utils/dislikeVotes.js';
 
 const setting = 'enableReturnYouTubeDislike';
+const voteSetting = 'sendDislikeVotes';
 const getCount = createDislikeClient();
+
+const sendsVotes = () => configRead(voteSetting);
+let watchingVotes = false;
+function startVoting() {
+  if (watchingVotes || !sendsVotes()) return;
+  watchingVotes = true;
+  watchVotes(createVoteClient(sendsVotes));
+}
+startVoting();
+configChangeEmitter.addEventListener('configChange', startVoting);
 
 function votePair(watch) {
   const group = watch.querySelector('[idomkey="like-dislike-container"]') || watch;

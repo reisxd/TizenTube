@@ -245,6 +245,12 @@ export default function modernUI(update, parameters) {
                     name: t('settings.options.ryd.full'),
                     icon: 'DISLIKE',
                     value: 'fullDislikeCount'
+                },
+                {
+                    name: t('settings.options.ryd.votes'),
+                    subtitle: t('settings.options.ryd.votesPrivacy'),
+                    icon: 'DISLIKE',
+                    value: 'sendDislikeVotes'
                 }
             ]
         },

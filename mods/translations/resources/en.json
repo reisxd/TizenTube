@@ -47,8 +47,10 @@
                 "title": "Return YouTube Dislike",
                 "like": "Like",
                 "enable": "Show estimated dislike counts",
-                "privacy": "Shares video ID with RYD. No votes.",
-                "full": "Show full numbers"
+                "privacy": "Shares video ID with RYD.",
+                "full": "Show full numbers",
+                "votes": "Share my likes and dislikes",
+                "votesPrivacy": "Sends video ID, vote and a random ID."
             },
             "misc": {
                 "title": "Miscellaneous Settings",
