@@ -1,7 +1,7 @@
 import { configChangeEmitter, configRead, configWrite } from '../config.js';
 import { createAiList, REFRESH_MS } from '../utils/aiLists.js';
 import { createUploaderIndex, filterFeed, isHome, moderateSetting, uploaderLabel } from '../utils/aiChannels.js';
-import { createUploaderLookup, holdBrowseResponses } from '../utils/uploaderLookup.js';
+import { createUploaderLookup, holdBrowseResponses, holdEarlyBrowse } from '../utils/uploaderLookup.js';
 
 const highConfidence = [createAiList('blocklist_channelids'), createAiList('blocklist')];
 const moderateConfidence = [createAiList('warnlist_channelids'), createAiList('warnlist')];
@@ -12,6 +12,7 @@ let revision = 0;
 let uploaders = createUploaderIndex();
 let lookUp = createUploaderLookup(uploaders.answer);
 let holding = false;
+let heldEarly = false;
 let loading;
 const recent = new Map();
 const statsKey = 'tt-aislist-counts-v1';
@@ -114,6 +115,8 @@ function completeHome(response) {
 
 // YouTube's client may not exist yet when this script starts, so try again later.
 function holdHome() {
+  if (!heldEarly) holdEarlyBrowse(completeHome);
+  heldEarly = true;
   if (holding) return;
   try {
     holding = holdBrowseResponses(completeHome);

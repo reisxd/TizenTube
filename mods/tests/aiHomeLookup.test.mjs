@@ -46,6 +46,10 @@ globalThis.fetch = async (url, options) => {
   return Response.json({author_url:'https://www.youtube.com/' + (answer || '@Safe')});
 };
 
+// YouTube requests the first Home page before its own client exists.
+let sendEarly;
+window.pendingEarlyBrowse = new Promise(resolve => { sendEarly = resolve; });
+const {holdEarlyBrowse} = await import('../utils/uploaderLookup.js');
 const {updateLists, filterStatus} = await import('../features/aiChannelFilter.js');
 const {configWrite} = await import('../config.js');
 await updateLists();
@@ -61,6 +65,16 @@ function browse(response, path = '/youtubei/v1/browse', source = client) {
     complete: () => { events.push('complete'); resolve(events); }
   }));
 }
+
+test('filter the first Home page that YouTube requests before its app starts', async () => {
+  answers.earlyvid001 = () => '@Blocked';
+  answers.earlyvid002 = () => '@Safe';
+  const response = page('earlyvid001', 'earlyvid002');
+  const early = {response, identity:'kept'};
+  sendEarly(early);
+  assert.equal(await window.pendingEarlyBrowse, early);
+  assert.deepEqual(shown(response), ['earlyvid002']);
+});
 
 test('Home waits for missing uploaders and hides listed ones before the page receives them', async () => {
   answers.blocked0001 = () => '@Blocked';
@@ -185,4 +199,20 @@ test('an unfamiliar YouTube client leaves normal filtering working', async t => 
     other.filterAiChannels(response);
     assert.deepEqual(shown(response), ['ordinary001']);
   }
+});
+
+test('pass on a failed first request and ignore a failed lookup', async () => {
+  const failure = new Error('offline');
+  window.pendingEarlyBrowse = Promise.reject(failure);
+  holdEarlyBrowse(() => {});
+  await assert.rejects(window.pendingEarlyBrowse, failure);
+
+  const early = {response:page('earlyvid003')};
+  window.pendingEarlyBrowse = Promise.resolve(early);
+  holdEarlyBrowse(() => { throw new Error('lookup'); });
+  assert.equal(await window.pendingEarlyBrowse, early);
+
+  delete window.pendingEarlyBrowse;
+  holdEarlyBrowse(() => {});
+  assert.equal(window.pendingEarlyBrowse, undefined);
 });

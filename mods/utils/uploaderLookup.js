@@ -34,6 +34,17 @@ export function createUploaderLookup(save) {
   };
 }
 
+// YouTube requests the first page before its client exists and leaves the promise here.
+export function holdEarlyBrowse(prepare) {
+  const pending = window.pendingEarlyBrowse;
+  if (typeof pending?.then !== 'function') return;
+  const held = pending.then(result => Promise.resolve(result?.response).then(prepare)
+    .catch(() => {}).then(() => result));
+  // YouTube handles a failed request itself.
+  held.catch(() => {});
+  window.pendingEarlyBrowse = held;
+}
+
 // Let prepare() finish with a browse response before YouTube's interface receives it.
 export function holdBrowseResponses(prepare) {
   const app = Object.values(window._yttv || {}).find(value => value && value.mappings);
