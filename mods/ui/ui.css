@@ -241,3 +241,23 @@ div[idomkey="shadow"] {
 [data-tt-ryd-pair="full"] [data-tt-ryd-count]::after { font-size: .85rem; }
 [data-tt-ryd-pair][data-tt-ryd-dense] [data-tt-ryd-count] { padding: 0 .35rem !important; }
 [data-tt-ryd-pair="full"][data-tt-ryd-dense] [data-tt-ryd-count]::after { font-size: .72rem; }
+
+/* Mirror the rating controls for right-to-left languages. */
+[dir="rtl"] [data-tt-ryd-host] {
+    margin-right: 0;
+    margin-left: .5rem;
+}
+
+[dir="rtl"] [data-tt-ryd-host] ~ * { border-radius: 0; }
+[dir="rtl"] [data-tt-ryd-host] + * { border-top-right-radius: 2rem; border-bottom-right-radius: 2rem; }
+[dir="rtl"] [data-tt-ryd-host] ~ :last-child { border-top-left-radius: 2rem; border-bottom-left-radius: 2rem; }
+
+[dir="rtl"] [data-tt-ryd-pair] > [data-tt-ryd-side="down"]::before {
+    left: auto;
+    right: 0;
+}
+
+[dir="rtl"] [data-tt-ryd-count]::after {
+    margin-left: 0;
+    margin-right: .46rem;
+}
