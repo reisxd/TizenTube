@@ -1,6 +1,7 @@
 import { configChangeEmitter, configRead, configWrite } from '../config.js';
 import { createAiList, REFRESH_MS } from '../utils/aiLists.js';
-import { createUploaderIndex, filterFeed, moderateSetting, uploaderLabel } from '../utils/aiChannels.js';
+import { createUploaderIndex, filterFeed, isHome, moderateSetting, uploaderLabel } from '../utils/aiChannels.js';
+import { createUploaderLookup, holdBrowseResponses } from '../utils/uploaderLookup.js';
 
 const highConfidence = [createAiList('blocklist_channelids'), createAiList('blocklist')];
 const moderateConfidence = [createAiList('warnlist_channelids'), createAiList('warnlist')];
@@ -9,6 +10,8 @@ let active = [];
 let timer;
 let revision = 0;
 let uploaders = createUploaderIndex();
+let lookUp = createUploaderLookup(uploaders.answer);
+let holding = false;
 const recent = new Map();
 const statsKey = 'tt-aislist-counts-v1';
 let stats = { total: 0, minutes: {} };
@@ -74,11 +77,13 @@ export async function updateLists(force = false, attempt = 0) {
   if (!configRead('enableAiChannelFilter')) {
     recent.clear();
     uploaders = createUploaderIndex();
+    lookUp = createUploaderLookup(uploaders.answer);
     return;
   }
   if (!configRead('aiChannelHome') && !configRead('aiChannelSearch') && !configRead('aiChannelSuggestions')) return;
   active = configRead('aiChannelIncludeWarnlist') ? highConfidence.concat(moderateConfidence) : highConfidence;
 
+  holdHome();
   await Promise.all(active.map(list => list.load(() => active.indexOf(list) !== -1, force)));
   if (revision !== current) return;
   // Schedule from the original download time, including when restoring a cached list.
@@ -95,8 +100,26 @@ configChangeEmitter.addEventListener('configChange', event => {
 });
 updateLists();
 
+// Home cards usually omit the uploader. Returns a promise only when there is
+// something to look up, so other responses are not delayed.
+function completeHome(response) {
+  if (!isHome(location.hash) || !configRead('aiChannelHome') || !active.some(list => list.status().updated)) return;
+  filterAiChannels(response);
+  if (!uploaders.missing.size) return;
+  return lookUp(Array.from(uploaders.missing)).then(() => filterAiChannels(response));
+}
+
+// YouTube's client may not exist yet when this script starts, so try again later.
+function holdHome() {
+  if (holding) return;
+  try {
+    holding = holdBrowseResponses(completeHome);
+  } catch (_) { /* Without the hook, Home keeps videos from unknown uploaders. */ }
+}
+
 export function filterAiChannels(response) {
   if (!active.length) return;
+  holdHome();
   try {
     const video = response.videoDetails;
     if (video) uploaders.remember(video.videoId, video.channelId);

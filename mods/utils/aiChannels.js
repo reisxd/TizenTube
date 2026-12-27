@@ -14,18 +14,27 @@ function inPlaylist(command, musicId) {
   return Array.isArray(commands) && commands.some(child => inPlaylist(child, musicId));
 }
 
-// Some Home cards have only a video ID. Reuse exact associations seen during
-// this session, without sending a video lookup or matching display names.
+// Some Home cards have only a video ID. Reuse exact associations seen or looked
+// up during this session, without matching display names.
 export function createUploaderIndex() {
   const seen = new Map();
   const aliases = new Map();
+  const looked = new Map();
   // Conflicting evidence leaves an entry unusable instead of picking a side.
   function save(map, id, key) {
     if (!map.has(id) && map.size >= 1500) map.delete(map.keys().next().value);
     map.set(id, map.has(id) && map.get(id) !== key ? null : key);
   }
   return {
-    get: id => seen.get(id),
+    // Videos without any uploader metadata in the latest filtered response.
+    missing: new Set(),
+    get: id => seen.get(id) || looked.get(id),
+    answer(id, url) {
+      const path = String(url || '').split('youtube.com/')[1] || '';
+      const key = path.startsWith('channel/') ? path.slice(8) : normalizeHandle(path);
+      if (isChannelId(key)) save(seen, id, key);
+      else if (key && key[0] === '@') save(looked, id, key);
+    },
     remember(id, key) {
       if (/^[\w-]{11}$/.test(id || '') && isChannelId(key)) save(seen, id, key);
     },
@@ -97,8 +106,10 @@ export function uploaderKey(item, index) {
   const handle = handles.values().next().value;
   if (id) index?.remember(videoId, id);
   const known = id || index?.get(videoId);
-  if (known && handle) index?.link(known, handle);
-  return id || handle || known || null;
+  if (isChannelId(known) && handle) index?.link(known, handle);
+  const key = id || handle || known || null;
+  if (!key && /^[\w-]{11}$/.test(videoId || '')) index?.missing.add(videoId);
+  return key;
 }
 
 export function uploaderLabel(row) {
@@ -132,7 +143,12 @@ function filterRows(rows, blocked, index) {
   });
 }
 
+export function isHome(hash) {
+  return hash === '#/' || /^#\/browse\?c=FEwhat_to_watch(?:&|$)/.test(hash);
+}
+
 export function filterFeed(response, hash, enabled, blocked, index) {
+  index?.missing.clear();
   const contents = response.contents;
   const pivot = contents?.singleColumnWatchNextResults?.pivot?.sectionListRenderer;
   if (pivot) {
@@ -146,7 +162,7 @@ export function filterFeed(response, hash, enabled, blocked, index) {
   if (surface?.header?.channelHeaderRenderer) return;
   if (/^#\/search(?:[/?]|$)/.test(hash)) {
     if (!enabled('aiChannelSearch')) return;
-  } else if (hash === '#/' || /^#\/browse\?c=FEwhat_to_watch(?:&|$)/.test(hash)) {
+  } else if (isHome(hash)) {
     if (!enabled('aiChannelHome')) return;
   } else if (/^#\/watch\?/.test(hash) && (continuation || actions)) {
     if (!enabled('aiChannelSuggestions')) return;
