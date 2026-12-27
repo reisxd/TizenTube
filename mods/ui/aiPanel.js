@@ -23,8 +23,8 @@ export default function aiPanel({menuId, selectedIndex, toggle, refresh}, update
     if (info.state !== 'off' && info.state !== 'loading') add(label('refresh'), label('check'), 'REFRESH', {refresh:true});
     add(label('counts',{daily:info.daily,total:info.total}), label('scope'), 'VISIBILITY_OFF');
   } else {
-    for (const {key,label:name} of info.allowed) add(label('remove',{name}),key,'CHECK_BOX',{toggle:key});
-    for (const {key,label:name} of info.recent) add(label('allow',{name}),key,'CHECK_BOX_OUTLINE_BLANK',{toggle:key});
+    for (const {key,label:name,handle} of info.allowed) add(label('remove',{name}),handle,'CHECK_BOX',{toggle:key});
+    for (const {key,label:name,handle} of info.recent) add(label('allow',{name}),handle,'CHECK_BOX_OUTLINE_BLANK',{toggle:key});
     if (!rows.length) add(label('empty'), '', 'INFO');
   }
   const header = {title:label(lists ? 'lists' : 'exceptions'), subtitle:label(lists ? 'help' : 'guide')};

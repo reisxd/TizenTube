@@ -12,7 +12,10 @@ export function createUploaderLookup(save) {
       const response = await fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent(watch), {
         credentials: 'omit'
       });
-      if (response.ok) return save(id, (await response.json()).author_url);
+      if (response.ok) {
+        const { author_url: url, author_name: name } = await response.json();
+        return save(id, url, name);
+      }
       // Private videos and those without embedding keep failing, so ask only once.
       if (response.status < 500 && response.status !== 429) return;
       if (response.status === 429) pausedUntil = Date.now() + RATE_LIMIT_MS;

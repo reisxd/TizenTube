@@ -43,7 +43,7 @@ globalThis.fetch = async (url, options) => {
   sent.push(id);
   const answer = await answers[id]?.();
   if (typeof answer === 'number') return new Response('', {status:answer});
-  return Response.json({author_url:'https://www.youtube.com/' + (answer || '@Safe')});
+  return Response.json({author_url:'https://www.youtube.com/' + (answer || '@Safe'), author_name:'Sample Name'});
 };
 
 // YouTube requests the first Home page before its own client exists.
@@ -74,6 +74,25 @@ test('filter the first Home page that YouTube requests before its app starts', a
   sendEarly(early);
   assert.equal(await window.pendingEarlyBrowse, early);
   assert.deepEqual(shown(response), ['earlyvid002']);
+});
+
+test('a hidden Short without a name is listed by its channel name', async () => {
+  const short = videoId => {
+    const item = card(videoId);
+    item.tileRenderer.contentType = 'TILE_CONTENT_TYPE_SHORTS';
+    item.tileRenderer.channelId = channelId;
+    delete item.tileRenderer.metadata;
+    return item;
+  };
+  const listed = () => filterStatus().recent.find(item => item.key === channelId);
+  const response = page('ordinary009');
+  response.contents.tvBrowseRenderer.content.tvSurfaceContentRenderer.content.sectionListRenderer.contents[0]
+    .shelfRenderer.content.horizontalListRenderer.items.push(short('shortvid001'));
+  answers.shortvid001 = () => '@SampleChannel';
+  await browse(response);
+  assert.deepEqual(shown(home), ['ordinary009']);
+  await wait(20);
+  assert.deepEqual(listed(), {key:channelId, label:'Sample Name', handle:'@samplechannel'});
 });
 
 test('Home waits for missing uploaders and hides listed ones before the page receives them', async () => {

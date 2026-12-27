@@ -56,6 +56,8 @@ export function toggleAllowed(key) {
   }
 }
 
+const handleOf = ({key, alias}) => [key, alias, uploaders.alias(key)].find(value => value && value[0] === '@') || '';
+
 export function filterStatus() {
   const lists = active.map(list => list.status());
   const state = ['loading','unavailable','stale'].find(s => lists.some(list => list.state === s));
@@ -64,9 +66,10 @@ export function filterStatus() {
   return {
     state: state || (lists.length ? 'ready' : 'off'),
     updated: lists.length ? Math.min(...lists.map(list => list.updated)) : 0,
-    allowed,
+    allowed: allowed.map(item => ({...item, handle:handleOf(item)})),
     recent: Array.from(recent, ([key,label]) => ({key,label})).reverse()
-      .filter(item => !isAllowed(item.key, allowed)),
+      .filter(item => !isAllowed(item.key, allowed))
+      .map(item => ({...item, handle:handleOf(item)})),
     daily: Object.values(stats.minutes).reduce((sum,n) => sum+n,0),
     total: stats.total
   };
@@ -123,6 +126,15 @@ function holdHome() {
   } catch (_) { /* Without the hook, Home keeps videos from unknown uploaders. */ }
 }
 
+// Shorts name their channel only by ID, which means nothing in the exceptions list.
+function nameHidden(videoId, key) {
+  if (recent.get(key) !== key || !/^[\w-]{11}$/.test(videoId || '')) return;
+  lookUp([videoId]).then(() => {
+    const name = uploaders.name(videoId);
+    if (name && recent.has(key)) recent.set(key, name);
+  });
+}
+
 export function filterAiChannels(response) {
   if (!active.length) return;
   holdHome();
@@ -130,16 +142,21 @@ export function filterAiChannels(response) {
     const video = response.videoDetails;
     if (video) uploaders.remember(video.videoId, video.channelId);
     const hidden = new Map();
+    const unnamed = new Map();
     const lists = configRead(moderateSetting(response, location.hash)) ? active : highConfidence;
     let count = 0;
     const allowed = configRead('aiAllowedUploaders');
     filterFeed(response, location.hash, configRead, (key, row) => {
       if (!lists.some(list => list.has(key)) || isAllowed(key, allowed)) return false;
-      hidden.set(key, uploaderLabel(row) || key);
+      const videoId = (row.tileRenderer || row.lockupViewModel).contentId;
+      const label = uploaders.name(videoId) || uploaderLabel(row);
+      if (!label) unnamed.set(key, videoId);
+      if (label || !hidden.has(key)) hidden.set(key, label || recent.get(key) || key);
       count++;
       return true;
     }, uploaders);
     if (count) recordHidden(hidden, count);
+    unnamed.forEach(nameHidden);
   } catch (_) {
     // An unfamiliar renderer must not interrupt YouTube's response parser.
   }

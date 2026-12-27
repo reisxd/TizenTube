@@ -20,29 +20,36 @@ export function createUploaderIndex() {
   const seen = new Map();
   const aliases = new Map();
   const looked = new Map();
+  const names = new Map();
   // Conflicting evidence leaves an entry unusable instead of picking a side.
   function save(map, id, key) {
     if (!map.has(id) && map.size >= 1500) map.delete(map.keys().next().value);
     map.set(id, map.has(id) && map.get(id) !== key ? null : key);
   }
+  // Cards can identify the same channel by ID or by handle.
+  function link(id, handle) {
+    save(aliases, id, handle);
+    save(aliases, handle, id);
+  }
   return {
     // Videos without any uploader metadata in the latest filtered response.
     missing: new Set(),
     get: id => seen.get(id) || looked.get(id),
-    answer(id, url) {
+    name: id => names.get(id) || '',
+    answer(id, url, name) {
+      if (typeof name === 'string') save(names, id, name.slice(0,60));
       const path = String(url || '').split('youtube.com/')[1] || '';
       const key = path.startsWith('channel/') ? path.slice(8) : normalizeHandle(path);
       if (isChannelId(key)) save(seen, id, key);
-      else if (key && key[0] === '@') save(looked, id, key);
+      else if (key && key[0] === '@') {
+        save(looked, id, key);
+        if (seen.get(id)) link(seen.get(id), key);
+      }
     },
     remember(id, key) {
       if (/^[\w-]{11}$/.test(id || '') && isChannelId(key)) save(seen, id, key);
     },
-    // Cards can identify the same channel by ID or by handle.
-    link(id, handle) {
-      save(aliases, id, handle);
-      save(aliases, handle, id);
-    },
+    link,
     alias(key) {
       const other = aliases.get(key);
       return other && aliases.get(other) === key ? other : undefined;
