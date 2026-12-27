@@ -162,7 +162,7 @@ div[idomkey="shadow"] {
 }
 
 [data-tt-ryd-host] {
-    margin-inline-end: .5rem;
+    margin-right: .5rem;
 }
 
 [data-tt-ryd-host] ~ * {
@@ -231,7 +231,7 @@ div[idomkey="shadow"] {
     content: attr(data-tt-ryd-count);
     position: static !important;
     display: inline-block;
-    margin-inline-start: .46rem;
+    margin-left: .46rem;
     font: 600 1.02rem/1 "Roboto", sans-serif;
     color: inherit;
     pointer-events: none;

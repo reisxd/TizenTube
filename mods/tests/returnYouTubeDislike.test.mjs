@@ -42,6 +42,14 @@ test('one bounded retry on a transient failure, cancelled on navigation', async 
   assert.equal(attempts,3);
 });
 
+test('a shared request still retries when only a later caller is watching', async () => {
+  let attempts = 0;
+  const read = createDislikeClient(async () => ++attempts === 1 ? {ok:false,status:503} : votes(a, 7), Date.now, async () => {});
+  const results = await Promise.all([read(a, () => false), read(a, () => true)]);
+  assert.equal(attempts, 2);
+  assert.deepEqual(results[1], {likes:7900, dislikes:7});
+});
+
 test('deduplicates requests and caches valid results for five minutes', async () => {
   let clock = 0;
   const requests = [];

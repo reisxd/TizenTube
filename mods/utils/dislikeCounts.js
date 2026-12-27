@@ -88,7 +88,7 @@ export function createDislikeClient(request = fetch, now = Date.now,
 
   async function load(id, stillPlaying) {
     let value = await attempt(id);
-    if (value === transient && stillPlaying?.()) {
+    if (value === transient && stillPlaying()) {
       await wait();
       if (stillPlaying()) value = await attempt(id);
     }
@@ -99,9 +99,15 @@ export function createDislikeClient(request = fetch, now = Date.now,
     if (typeof id !== 'string' || !VIDEO_ID.test(id)) return null;
     const entry = cache.get(id);
     if (entry && entry.expires > now()) return entry.counts;
-    if (pending.has(id)) return pending.get(id);
-    const result = load(id, stillPlaying);
-    pending.set(id, result);
+    const shared = pending.get(id);
+    if (shared) {
+      shared.callers.push(stillPlaying);
+      return shared.result;
+    }
+    // Any caller still watching keeps the shared request eligible for a retry.
+    const callers = [stillPlaying];
+    const result = load(id, () => callers.some(caller => caller?.()));
+    pending.set(id, { result, callers });
     try {
       return await result;
     } finally {
