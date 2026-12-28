@@ -5,7 +5,7 @@ import { configRead, configWrite } from '../config.js';
 import updateStyle from './theme.js';
 import { showToast } from './ytUI.js';
 import modernUI from './settings.js';
-import resolveCommand, { patchResolveCommand } from '../resolveCommand.js';
+import resolveCommand, { hasCommandResolver, patchResolveCommand } from '../resolveCommand.js';
 import { pipToFullscreen } from '../features/pictureInPicture.js';
 import getCommandExecutor from './customCommandExecution.js';
 import { t } from 'i18next';
@@ -14,11 +14,59 @@ import { t } from 'i18next';
 const interval = setInterval(() => {
   const videoElement = document.querySelector('video');
   if (videoElement) {
-    execute_once_dom_loaded();
-    patchResolveCommand();
     clearInterval(interval);
+    try {
+      execute_once_dom_loaded();
+    } finally {
+      // YouTube can register the parts these steps need after the video element exists.
+      retry(send_startup_commands, 120);
+      retry(reload_guide, 120);
+      retry(patch_resolve_command);
+    }
   }
 }, 250);
+
+// Runs a start-up step every 250 ms until it returns true, for `triesLeft` more
+// attempts or without limit when it is not given. A step returns false while the part
+// of YouTube it needs is missing, and a step that throws is tried again.
+function retry(step, triesLeft) {
+  let done = false;
+  try {
+    done = step();
+  } catch (e) {
+    console.warn('TizenTube start-up step failed, trying again:', e);
+  }
+  if (done || triesLeft === 0) return;
+  setTimeout(() => retry(step, triesLeft === undefined ? undefined : triesLeft - 1), 250);
+}
+
+function send_startup_commands() {
+  if (!configRead('reloadHomeOnStartup')) return true;
+  if (!hasCommandResolver()) return false;
+  if (configRead('launchToOnStartup')) {
+    resolveCommand(JSON.parse(configRead('launchToOnStartup')));
+  } else {
+    resolveCommand({
+      signalAction: {
+        signal: 'SOFT_RELOAD_PAGE'
+      }
+    });
+  }
+  return true;
+}
+
+function reload_guide() {
+  const commandExecutor = getCommandExecutor();
+  if (!commandExecutor || !commandExecutor.commandFunction) return false;
+  commandExecutor.executeFunction(new commandExecutor.commandFunction('reloadGuideAction'));
+  return true;
+}
+
+function patch_resolve_command() {
+  if (!hasCommandResolver()) return false;
+  patchResolveCommand();
+  return true;
+}
 
 let keyTimeout = null;
 
@@ -227,23 +275,6 @@ function execute_once_dom_loaded() {
     setTimeout(() => {
       showToast(t('welcomeMsg.title'), t('welcomeMsg.subtitle'));
     }, 2000);
-  }
-
-  if (configRead('reloadHomeOnStartup')) {
-    if (configRead('launchToOnStartup')) {
-      resolveCommand(JSON.parse(configRead('launchToOnStartup')));
-    } else {
-      resolveCommand({
-        signalAction: {
-          signal: 'SOFT_RELOAD_PAGE'
-        }
-      });
-    }
-  }
-
-  const commandExecutor = getCommandExecutor();
-  if (commandExecutor) {
-    commandExecutor.executeFunction(new commandExecutor.commandFunction('reloadGuideAction'));
   }
 
   // Fix UI issues, again. Love, Googol.

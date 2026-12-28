@@ -30,6 +30,15 @@ export function findFunction(funcName) {
 
 // Patch resolveCommand to be able to change TizenTube settings
 
+export function hasCommandResolver() {
+    for (const key in window._yttv) {
+        if (window._yttv[key] && window._yttv[key].instance && window._yttv[key].instance.resolveCommand) {
+            return true;
+        }
+    }
+    return false;
+}
+
 export function patchResolveCommand() {
     for (const key in window._yttv) {
         if (window._yttv[key] && window._yttv[key].instance && window._yttv[key].instance.resolveCommand) {
