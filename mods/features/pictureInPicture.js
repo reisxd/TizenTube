@@ -6,8 +6,14 @@ window.isPipPlaying = false;
 let PlayerService = null;
 
 function pipLoad() {
-    const mappings = Object.values(window._yttv || {}).find(a => a && a.mappings);
-    if (!mappings || typeof mappings.get !== 'function' || !mappings.get('PlayerService') || !mappings.get('PlaybackPreviewService')) {
+    const mappings = Object.values(window._yttv || {}).find(a => {
+        try {
+            return a && a.mappings && typeof a.get === 'function' && a.get('PlayerService') && a.get('PlaybackPreviewService');
+        } catch (e) {
+            return false;
+        }
+    });
+    if (!mappings) {
         return setTimeout(pipLoad, 250);
     }
     PlayerService = mappings.get('PlayerService');
