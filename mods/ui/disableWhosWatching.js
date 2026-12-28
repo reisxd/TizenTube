@@ -4,56 +4,67 @@ configChangeEmitter.addEventListener('configChange', (event) => {
     const { key, value } = event.detail;
     if (key === 'enableWhoIsWatchingMenu') {
         disableWhosWatching(value);
+    } else if (key === 'permanentlyEnableWhoIsWatchingMenu') {
+        disableWhosWatching(configRead('enableWhoIsWatchingMenu'));
     }
 });
 
 let interval;
 
-function disableWhosWatching(value) {
-    const storedActions = localStorage['yt.leanback.default::recurring_actions'];
-    if (!storedActions) return;
+const ACTIONS_KEY = 'yt.leanback.default::recurring_actions';
+const ACCOUNT_PICKER_ACTIONS = [
+    'startup-screen-account-selector-with-guest',
+    'whos_watching_fullscreen_zero_accounts',
+    'startup-screen-signed-out-welcome-back'
+];
 
-    let LeanbackRecurringActions;
+function readRecurringActions() {
+    const storedActions = localStorage[ACTIONS_KEY];
+    if (!storedActions) return null;
+
     try {
-        LeanbackRecurringActions = JSON.parse(storedActions);
+        const recurringActions = JSON.parse(storedActions);
+        return recurringActions?.data?.data ? recurringActions : null;
     } catch (e) {
         console.warn('Unable to read YouTube recurring actions:', e);
-        return;
+        return null;
     }
-    if (!LeanbackRecurringActions?.data?.data) return;
+}
+
+// YouTube keeps saving its own actions, so every write starts from what is stored now.
+function setLastFired(time) {
+    const recurringActions = readRecurringActions();
+    if (!recurringActions) return;
+    for (const action of ACCOUNT_PICKER_ACTIONS) {
+        recurringActions.data.data[action] && (recurringActions.data.data[action].lastFired = time);
+    }
+    localStorage[ACTIONS_KEY] = JSON.stringify(recurringActions);
+}
+
+function disableWhosWatching(value) {
+    if (interval) {
+        clearInterval(interval);
+        interval = null;
+    }
     const shouldPermanentlyEnable = configRead('permanentlyEnableWhoIsWatchingMenu');
     const date = new Date();
     if (!value) {
         // Setting it after 7 days should be enough, as it'll get executed every time the app launches.
         date.setDate(date.getDate() + 7);
-        LeanbackRecurringActions.data.data["startup-screen-account-selector-with-guest"] && 
-            (LeanbackRecurringActions.data.data["startup-screen-account-selector-with-guest"].lastFired = date.getTime());
-        LeanbackRecurringActions.data.data.whos_watching_fullscreen_zero_accounts &&
-            (LeanbackRecurringActions.data.data.whos_watching_fullscreen_zero_accounts.lastFired = date.getTime());
-        LeanbackRecurringActions.data.data["startup-screen-signed-out-welcome-back"] && 
-            (LeanbackRecurringActions.data.data["startup-screen-signed-out-welcome-back"].lastFired = date.getTime());
-        localStorage['yt.leanback.default::recurring_actions'] = JSON.stringify(LeanbackRecurringActions);
+        setLastFired(date.getTime());
     } else {
         // Do nothing if the last fired action is less than 2 hours ago.
-        if (date.getTime() - LeanbackRecurringActions.data.data["startup-screen-account-selector-with-guest"]?.lastFired > 0 && date.getTime() - LeanbackRecurringActions.data.data["startup-screen-account-selector-with-guest"]?.lastFired < 2 * 60 * 60 * 1000
+        const lastFired = readRecurringActions()?.data.data["startup-screen-account-selector-with-guest"]?.lastFired;
+        if (date.getTime() - lastFired > 0 && date.getTime() - lastFired < 2 * 60 * 60 * 1000
         && !shouldPermanentlyEnable) {
             return;
         }
-        function setActions() {
-            LeanbackRecurringActions.data.data["startup-screen-account-selector-with-guest"] && 
-                (LeanbackRecurringActions.data.data["startup-screen-account-selector-with-guest"].lastFired = date.getTime());
-            LeanbackRecurringActions.data.data.whos_watching_fullscreen_zero_accounts &&
-                (LeanbackRecurringActions.data.data.whos_watching_fullscreen_zero_accounts.lastFired = date.getTime());
-            LeanbackRecurringActions.data.data["startup-screen-signed-out-welcome-back"] &&
-                (LeanbackRecurringActions.data.data["startup-screen-signed-out-welcome-back"].lastFired = date.getTime());
-            localStorage['yt.leanback.default::recurring_actions'] = JSON.stringify(LeanbackRecurringActions);
-        }
-        setActions();
+        setLastFired(date.getTime());
         if (shouldPermanentlyEnable) {
             date.setDate(date.getDate() - 7);
-            setActions();
-            interval = setInterval(setActions, 60 * 1000);
-        } else if (interval) clearInterval(interval);
+            setLastFired(date.getTime());
+            interval = setInterval(() => setLastFired(date.getTime()), 60 * 1000);
+        }
     }
 }
 
