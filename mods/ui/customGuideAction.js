@@ -5,7 +5,7 @@ import { GuideEntryRenderer } from "./ytUI.js";
 const origParse = JSON.parse;
 JSON.parse = function () {
     const r = origParse.apply(this, arguments);
-    const guideSection = r.items?.[0]?.guideSectionRenderer;
+    const guideSection = r?.items?.[0]?.guideSectionRenderer;
     const order = configRead('sidebarContentsOrder');
     if (guideSection && Array.isArray(order)) {
         let orderChanged = false;
@@ -24,7 +24,7 @@ JSON.parse = function () {
     }
     if (configRead('sidebarContentsOrder')?.length === 0) {
        // Add all of the items in the sidebar to the sidebarContentsOrder
-        if (r.items && Array.isArray(r.items) && r.items[0].guideSectionRenderer) {
+        if (r && r.items && Array.isArray(r.items) && r.items[0]?.guideSectionRenderer) {
             const order = [];
             for (const item of r.items[0].guideSectionRenderer.items) {
                 const browseId = item.guideEntryRenderer?.navigationEndpoint?.browseEndpoint?.browseId;
@@ -39,7 +39,7 @@ JSON.parse = function () {
     } else {
         // Reorder the items based on the sidebarContentsOrder config key
 
-        if (r.items && Array.isArray(r.items) && r.items[0].guideSectionRenderer) {
+        if (r && r.items && Array.isArray(r.items) && r.items[0]?.guideSectionRenderer) {
             const order = configRead('sidebarContentsOrder');
             const items = r.items[0].guideSectionRenderer.items;
             const copiedItems = JSON.parse(JSON.stringify(items));
@@ -87,7 +87,7 @@ JSON.parse = function () {
 
     const disabledSidebarContents = configRead('disabledSidebarContents');
     const disableChannelsOnSidebar = configRead('disableChannelsOnSidebar');
-    if (r.items && Array.isArray(r.items) && r.items[0].guideSectionRenderer) {
+    if (r && r.items && Array.isArray(r.items) && r.items[0]?.guideSectionRenderer) {
         for (let i = 0; i < r.items.length; i++) {
             const section = r.items[i].guideSectionRenderer;
             section.originalItems = section.items.slice();
