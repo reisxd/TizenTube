@@ -68,4 +68,8 @@ function toggleClock(value) {
     }
 }
 
-toggleClock(configRead('enableClock'));
+if (document.body) {
+    toggleClock(configRead('enableClock'));
+} else {
+    document.addEventListener('DOMContentLoaded', () => toggleClock(configRead('enableClock')));
+}
