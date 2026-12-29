@@ -18,7 +18,17 @@ function applyPatches() {
         return;
     }
 
-    const origMethod = window._yttv[methods[0]];
+    const name = methods.find(key => window._yttv[key].toString().includes('props.data.engagementActions')) || methods[0];
+    const origMethod = window._yttv[name];
+    const patched = new WeakSet();
+    let functions;
+    try {
+        functions = extractAssignedFunctions(origMethod.toString());
+    } catch (error) {
+        console.warn('TizenTube: cannot parse player controls', error);
+        return;
+    }
+
 
     function YtlrPlayerActionsContainer() {
         const args = Array.prototype.slice.call(arguments);
@@ -44,7 +54,13 @@ function applyPatches() {
             inst = this;
         }
 
-        const functions = extractAssignedFunctions(origMethod.toString());
+        return patchInstance(inst);
+    }
+
+    function patchInstance(inst) {
+        if (patched.has(inst)) return inst;
+        patched.add(inst);
+
 
         const pipCommand = {
             "type": "TRANSPORT_CONTROLS_BUTTON_TYPE_PIP",
@@ -186,7 +202,16 @@ function applyPatches() {
 
     if (configRead('enablePatchingVideoPlayer')) {
         YtlrPlayerActionsContainer.prototype = origMethod.prototype;
-        window._yttv[methods[0]] = YtlrPlayerActionsContainer;
+        window._yttv[name] = YtlrPlayerActionsContainer;
+        const proto = origMethod.prototype;
+        const template = proto.template;
+        if (typeof template === 'function') {
+            proto.template = function () {
+                // Cobalt can cache the constructor or create the panel before injection.
+                patchInstance(this);
+                return template.apply(this, arguments);
+            };
+        }
     }
 }
 

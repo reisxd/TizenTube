@@ -90,6 +90,9 @@ try {
                 this.render = function () { return this.props.data.engagementActions; };
             }
         };
+        _yttv.Actions.prototype.template = function () { return this.render(); };
+        window.cachedActions = _yttv.Actions;
+        window.preexisting = new cachedActions();
         window.video = document.querySelector('video');
         video.className = 'html5-video-player';
         window.id = 'jNQXAC9IVRw';
@@ -121,7 +124,13 @@ try {
         _yttv.commands.instance.resolveCommand({ customAction: { action: 'TT_VOT_SHOW' } });
         if (document.querySelector('#tt-vot')) throw Error('Disabled VoT command opened the dialog');
         toggleVot(true);
-        actions.render();
+        for (const panel of [preexisting, new cachedActions(), actions]) {
+            panel.template();
+            const types = panel.template().map(item => item.type);
+            if (types.filter(type => type.endsWith('_VOT')).length !== 1) {
+                throw Error('Expected one VoT button even when YouTube cached the constructor');
+            }
+        }
         const buttons = actions.render().filter(x => x.type.endsWith('_VOT'));
         if (buttons.length !== 1) throw Error('Expected one VoT button');
         window.openMenu = () => _yttv.commands.instance.resolveCommand(buttons[0].button.buttonRenderer.command);

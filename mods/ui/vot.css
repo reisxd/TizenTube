@@ -35,11 +35,11 @@
     color: inherit;
 }
 #tt-vot button[data-row=start] { background: #175751; font-weight: bold; }
-#tt-vot button:focus { background: white; color: #14171c; outline: none; }
+#tt-vot button.vot-selected { background: white; color: #14171c; outline: none; }
 #tt-vot b { float: right; white-space: pre; }
 #tt-vot footer { font-size: 1.9vh; min-height: 7.7vh; margin-top: 1.4vh; color: #b6becb; }
 #tt-vot .vot-rows { max-height: 57vh; overflow-y: auto; }
 #tt-vot button { cursor: pointer; }
-#tt-vot button:hover:not(:focus) { background: #39434c; }
+#tt-vot button:hover:not(.vot-selected) { background: #39434c; }
 #tt-vot h2 { line-height: 1.2; }
 #tt-vot section { max-height: 88vh; overflow-y: auto; }
