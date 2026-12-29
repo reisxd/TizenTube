@@ -59,6 +59,7 @@ const dialServer = new dial.Server({
             console.log(`Got request to launch ${appName} with launch data: ${launchData}`);
             const app = apps[appName];
             if (app) {
+                launchData = launchData || '';
                 const parsedData = launchData.split('&').reduce((acc, cur) => {
                     const parts = cur.split('=');
                     const key = parts[0];
