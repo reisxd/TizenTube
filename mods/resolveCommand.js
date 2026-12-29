@@ -1,3 +1,4 @@
+import { openVot } from './ui/vot.js';
 import { configWrite, configRead } from './config.js';
 import { enablePip } from './features/pictureInPicture.js';
 import modernUI, { optionShow } from './ui/settings.js';
@@ -214,6 +215,9 @@ function customAction(action, parameters) {
             break;
         case 'TT_SETTINGS_SHOW':
             modernUI();
+            break;
+        case 'TT_VOT_SHOW':
+            openVot();
             break;
         case 'TT_SPEED_SETTINGS_SHOW':
             speedSettings();

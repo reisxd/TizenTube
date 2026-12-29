@@ -2,6 +2,7 @@
 
 import { extractAssignedFunctions } from "../utils/ASTParser.js";
 import { configRead } from "../config.js";
+import { votEnabled } from '../features/votSettings.js';
 import { ButtonRenderer } from "./ytUI.js";
 import { t } from 'i18next';
 
@@ -63,12 +64,10 @@ function applyPatches() {
 
         const settingActionGroup = functions.find(func => {
             return func.rhs.includes('TRANSPORT_CONTROLS_BUTTON_TYPE_PLAYBACK_SETTINGS');
-        }).left.split('.')[1];
-
-        if (!settingActionGroup) return inst;
+        })?.left.split('.')[1];
 
         const origSettingActionGroup = inst[settingActionGroup];
-        if (configRead('enableMPButton')) {
+        if (settingActionGroup && configRead('enableMPButton')) {
             inst[settingActionGroup] = function () {
                 const res = origSettingActionGroup.apply(this, arguments);
                 const idx = res.findIndex(item => item.type === 'TRANSPORT_CONTROLS_BUTTON_TYPE_PLAYBACK_SETTINGS');
@@ -85,7 +84,7 @@ function applyPatches() {
                     return true;
                 }
             }
-        }).left.split('.')[1];
+        })?.left.split('.')[1];
 
         const nextButtonName = functions.find(func => {
             if (func.rhs.includes('skipPreviousButton')) {
@@ -95,14 +94,23 @@ function applyPatches() {
                     return true;
                 }
             }
-        }).left.split('.')[1];
+        })?.left.split('.')[1];
 
-        const engagementActionButton = functions.find(func => func.rhs.includes('props.data.engagementActions')).left.split('.')[1];
+        const engagementActionButton = functions.find(func => func.rhs.includes('props.data.engagementActions'))?.left.split('.')[1];
 
-        if (engagementActionButton && configRead('enableSpeedControlsButton')) {
+        if (!engagementActionButton) return inst;
+        {
             const origEngagementActionButton = inst[engagementActionButton];
             inst[engagementActionButton] = function () {
-                const res = origEngagementActionButton.apply(this, arguments);
+                // YouTube may reuse its action array across renders and settings changes.
+                const res = origEngagementActionButton.apply(this, arguments).slice();
+                const type = 'TRANSPORT_CONTROLS_BUTTON_TYPE_VOT';
+                if (votEnabled() && !res.some(item => item.type === type)) {
+                    res.push({ type, button: { buttonRenderer: ButtonRenderer(false, 'VoT', 'TRANSLATE', {
+                        customAction: { action: 'TT_VOT_SHOW' }
+                    }) } });
+                }
+                if (!configRead('enableSpeedControlsButton')) return res;
                 res.find(item => item.type === 'TRANSPORT_CONTROLS_BUTTON_TYPE_SPEED') || res.push({
                     type: 'TRANSPORT_CONTROLS_BUTTON_TYPE_SPEED',
                     button: {

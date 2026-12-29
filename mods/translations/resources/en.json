@@ -5,6 +5,82 @@
     "common": {
         "back": "Back"
     },
+    "vot": {
+        "languages": {
+            "auto": "Auto",
+            "en": "English",
+            "ru": "Russian",
+            "kk": "Kazakh",
+            "de": "German",
+            "fr": "French",
+            "es": "Spanish",
+            "it": "Italian",
+            "zh": "Chinese",
+            "ko": "Korean",
+            "ar": "Arabic",
+            "ja": "Japanese"
+        },
+        "rows": {
+            "language": "Video language",
+            "target": "Translate to",
+            "lively": "Voice type",
+            "background": "Original volume",
+            "voice": "Voice volume",
+            "more": "More settings",
+            "close": "Close",
+            "back": "Back",
+            "autoTranslate": "Auto-translate",
+            "pause": "Pause until ready",
+            "notify": "Notifications",
+            "offset": "Voice delay"
+        },
+        "hints": {
+            "autoTranslate": "When enabled, links to videos you watch are automatically sent to Yandex via vot-worker.vtrans.eu.cc.",
+            "pause": "Resume when the voice-over is ready. Videos paused before translation stay paused.",
+            "notify": "Show translation status over the video when this menu is closed.",
+            "offset": "Left plays the voice earlier, right plays it later. Adjust in 100 ms steps. Press OK to reset.",
+            "language": "Press OK to choose a language. Auto lets the service detect the language.",
+            "target": "Press OK to choose a language. Availability depends on the video and language pair.",
+            "lively": "Lively voices are available in Russian. If unavailable, VoT tries the standard voice.",
+            "more": "Auto-translation, pause until ready, notifications and voice timing."
+        },
+        "privacy": "Starting a translation sends the video link to Yandex via vot-worker.vtrans.eu.cc.",
+        "start": {
+            "ru": "Translate to Russian",
+            "en": "Translate to English",
+            "kk": "Translate to Kazakh"
+        },
+        "ms": "ms",
+        "remaining": "About {{seconds}} s left",
+        "lively": "Lively",
+        "standard": "Standard",
+        "on": "On",
+        "off": "Off",
+        "automatic": "AUTO-TRANSLATE ON",
+        "manual": "VIDEO TRANSLATION",
+        "title": "Voice-over translation",
+        "pick": "Choose a language and press OK",
+        "pickerHelp": "OK to select · Back to cancel",
+        "stop": "Stop translation",
+        "playFailed": "Could not play the voice-over",
+        "noResponse": "Translation service did not respond",
+        "needsAudio": "The service needs the original audio. Try another language pair.",
+        "preparing": "Preparing translation…",
+        "loading": "Loading voice-over…",
+        "loadTimeout": "Voice-over did not load",
+        "loadError": "Could not load voice-over",
+        "livelyActive": "Lively voice enabled",
+        "fallback": "Lively voice unavailable. Using standard voice.",
+        "ready": "Translation enabled",
+        "retryStandard": "Lively voice unavailable. Requesting standard voice…",
+        "unavailable": "Translation unavailable. Try again.",
+        "timeout": "Translation timed out",
+        "videoRequired": "Open a video that is not live",
+        "sameLanguage": "Choose two different languages",
+        "unsupported": "This browser does not support VoT",
+        "requesting": "Requesting translation…",
+        "skipped": "The video is already in the target language"
+    },
     "settings": {
         "options": {
             "socialMedia": {
@@ -87,6 +163,7 @@
                             "showSuperThxBtn": "Show Super Thanks Button",
                             "showAIAskBtn": "Show Ask Button",
                             "showSpeedCtrlBtn": "Show Speed Controls Button",
+                            "showVoTBtn": "Show Voice-over Translation (VoT) Button",
                             "addMPBtn": "Show Mini Player Button",
                             "swapMPWithPIP": "Swap Mini Player Button with PiP Button"
                         }

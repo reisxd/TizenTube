@@ -138,11 +138,6 @@ app.all('*', (req, res) => {
                 contentType.indexOf('text/css') !== -1) {
 
                 return response.text().then((text) => {
-                    if (req.url.indexOf('/tv') === 0 && req.url.indexOf('/tv_config') === -1) {
-                        // Insert the userscript for TizenTube
-                        text += `<script src="https://cdn.jsdelivr.net/npm/@foxreis/tizentube/dist/userScript.js?ver=${Date.now()}"></script>`;
-                    }
-
                     const proxyPrefix = `http://localhost:${PORT}/cors-bypass/`;
 
                     // Rewrite rules for replacing URLs so CORS and presumably YT is happy.
@@ -175,6 +170,9 @@ app.all('*', (req, res) => {
                     text = text.replace(/=window\.location\.href;/, '=window.location.href.replace("http://localhost:${PORT}", "https://www.youtube.com");')
                     text = text.replace(/=document\.location\.href/, '=document.location.href.replace("http://localhost:${PORT}", "https://www.youtube.com")')
 
+                    if (req.url.indexOf('/tv') === 0 && req.url.indexOf('/tv_config') === -1) {
+                        text += require('./utils/playerTag');
+                    }
                     res.send(text);
                 });
             } else {

@@ -1,0 +1,45 @@
+#tt-vot {
+    position: fixed;
+    inset: 0;
+    top: 0; bottom: 0; right: 0; left: 0;
+    z-index: 2147483647;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0,0,0,.62);
+    font: 2.45vh/1.35 Roboto, sans-serif;
+    color: white;
+    direction: ltr;
+    text-align: left;
+}
+#tt-vot section {
+    background: #191c21;
+    border-radius: 3vh;
+    padding: 4vh;
+    width: 65vh;
+    box-shadow: 0 2vh 6vh #000;
+}
+#tt-vot small { color: #88ded5; letter-spacing: .16vh; font-weight: bold; }
+#tt-vot h2 { font-size: 4vh; margin: 1vh 0 .4vh; }
+#tt-vot [role=status] { color: #ccd3de; margin-bottom: 1.5vh; }
+#tt-vot button {
+    display: block;
+    width: 100%;
+    background: #2b3038;
+    border: 0;
+    border-radius: 1.5vh;
+    margin: 1vh 0;
+    padding: 1.25vh 2vh;
+    font: inherit;
+    text-align: left;
+    color: inherit;
+}
+#tt-vot button[data-row=start] { background: #175751; font-weight: bold; }
+#tt-vot button:focus { background: white; color: #14171c; outline: none; }
+#tt-vot b { float: right; white-space: pre; }
+#tt-vot footer { font-size: 1.9vh; min-height: 7.7vh; margin-top: 1.4vh; color: #b6becb; }
+#tt-vot .vot-rows { max-height: 57vh; overflow-y: auto; }
+#tt-vot button { cursor: pointer; }
+#tt-vot button:hover:not(:focus) { background: #39434c; }
+#tt-vot h2 { line-height: 1.2; }
+#tt-vot section { max-height: 88vh; overflow-y: auto; }

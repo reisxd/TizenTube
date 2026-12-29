@@ -38,6 +38,7 @@ const defaultConfig = {
   enableSuperThanksButton: false,
   enableAIAskButton: false,
   enableSpeedControlsButton: true,
+  enableVoTButton: false,
   enablePatchingVideoPlayer: true,
   enableMPButton: true,
   enableSwapMPWithPIP: false,

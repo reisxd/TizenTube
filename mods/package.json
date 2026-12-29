@@ -5,7 +5,9 @@
   "main": "index.js",
   "type": "module",
   "scripts": {
-    "build": "rollup -c rollup.config.js"
+    "build": "rollup -c rollup.config.js",
+    "test": "npm run build && node tests/vot.mjs",
+    "dev": "npm run build && node dev.mjs"
   },
   "keywords": [],
   "author": "Reis Can, YouTube WebOs contributors",
@@ -14,10 +16,12 @@
     "@babel/preset-env": "^7.22.9",
     "@rollup/plugin-babel": "^6.0.3",
     "@rollup/plugin-terser": "^0.4.3",
+    "@vot.js/core": "^3.3.1",
+    "@vot.js/shared": "^3.3.1",
     "core-js": "^3.46.0",
     "esprima": "^4.0.1",
     "estraverse": "^5.3.0",
-    "i18next": "^25.8.18",
+    "i18next": "^25.10.10",
     "qrcode-npm": "^0.0.3",
     "rollup": "^3.26.2",
     "rollup-plugin-string": "^3.0.0",
@@ -28,6 +32,7 @@
     "@rollup/plugin-commonjs": "^29.0.0",
     "@rollup/plugin-json": "^6.1.0",
     "@rollup/plugin-node-resolve": "^16.0.3",
-    "@rollup/plugin-replace": "^6.0.3"
+    "@rollup/plugin-replace": "^6.0.3",
+    "playwright-core": "^1.66.1"
   }
 }

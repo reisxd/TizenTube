@@ -10,7 +10,11 @@ configChangeEmitter.addEventListener('configChange', (event) => {
 let interval;
 
 function disableWhosWatching(value) {
-    const LeanbackRecurringActions = JSON.parse(localStorage['yt.leanback.default::recurring_actions']);
+    // On a fresh TV profile YouTube creates this entry after the app starts.
+    const raw = localStorage.getItem('yt.leanback.default::recurring_actions');
+    if (!raw) return;
+    const LeanbackRecurringActions = JSON.parse(raw);
+    if (!LeanbackRecurringActions?.data?.data?.whos_watching_fullscreen_zero_accounts) return;
     const shouldPermanentlyEnable = configRead('permanentlyEnableWhoIsWatchingMenu');
     const date = new Date();
     if (!value) {

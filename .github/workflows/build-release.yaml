@@ -39,6 +39,10 @@ jobs:
           fi
           echo "RELEASE_VERSION=$TAG" >> $GITHUB_ENV
 
+      - name: Build local player script
+        working-directory: mods
+        run: npm ci && npm run build
+
       - name: Install modules, transpile service and build service for DIAL
         working-directory: service
         run: |

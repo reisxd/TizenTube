@@ -8,8 +8,13 @@ import json from '@rollup/plugin-json';
 
 export default {
     input: "userScript.js",
-    output: { file: "../dist/userScript.js", format: "iife" },
+    output: { file: "../dist/userScript.js", format: "iife", inlineDynamicImports: true },
     plugins: [
+        {
+            name: 'vot-web-crypto',
+            resolveId(id) { return id === 'node:crypto' ? '\0web-crypto' : null; },
+            load(id) { if (id === '\0web-crypto') return 'export const subtle = window.crypto.subtle'; }
+        },
         json(),
         string({
             include: "**/*.css",
