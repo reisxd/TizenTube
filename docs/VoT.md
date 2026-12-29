@@ -30,13 +30,7 @@ Playback requires internet access, Web Crypto and support for simultaneous HTML 
 
 ## Development
 
-From the repository root, build the player before the Standalone service. The service embeds the local player script at build time. Rebuild both after changing the player.
-
-```sh
-(cd mods && npm ci && npm run build)
-(cd service && npm ci && npx rollup -c)
-(cd standalone/service && npm install && npm run build)
-```
+Build the local player with `cd mods && npm ci && npm run build`. Standalone loads the published player from jsDelivr, so use Chromium to test local changes.
 
 Run `npm run dev` in `mods` to open YouTube TV in Chromium with a separate persistent profile. Set `CHROMIUM` if your browser executable is not at `/usr/bin/chromium`.
 
