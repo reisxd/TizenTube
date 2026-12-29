@@ -134,21 +134,27 @@ test('the permanent account picker keeps the actions YouTube saves later', () =>
 test('the command hook is installed once on a resolver when a later registry entry throws once', () => {
     const { context, document, timers } = page('loaded', {});
     document.querySelector = selector => selector === 'video' ? element() : null;
-    let failures = 1;
-    const first = { instance: { resolveCommand() {} } };
+    let reads = 0;
+    const original = function () {};
+    const first = { instance: { resolveCommand: original } };
     const second = { instance: { get resolveCommand() {
-        if (failures-- > 0) throw new Error('not ready');
+        if (reads++ === 0) throw new Error('not ready');
         return undefined;
     } } };
     context._yttv = { first, second };
-    const hooks = new Set();
-    for (let round = 0; round < 4; round++) {
+    const runTimers = () => {
         for (const callback of timers.splice(0)) {
             try { callback(); } catch (e) {}
         }
-        hooks.add(first.instance.resolveCommand);
-    }
-    assert.ok(failures < 1, 'the second entry threw while the hook was being installed');
-    assert.ok(first.instance.resolveCommand.tizentubePatched, 'the hook is installed');
-    assert.equal(hooks.size, 1, 'a retry leaves an installed hook as it is');
+    };
+    runTimers();
+    const hook = first.instance.resolveCommand;
+    assert.notEqual(hook, original, 'the hook is installed on the first entry');
+    assert.equal(reads, 1, 'the second entry threw while the hook was being installed');
+    // Another feature wraps the resolver before the step is tried again, as subtitle localization does.
+    const wrapper = function (cmd, _) { return hook.call(this, cmd, _); };
+    first.instance.resolveCommand = wrapper;
+    for (let round = 0; round < 3; round++) runTimers();
+    assert.ok(reads > 1, 'the step was tried again');
+    assert.equal(first.instance.resolveCommand, wrapper, 'a retry leaves a hooked resolver as it is');
 });

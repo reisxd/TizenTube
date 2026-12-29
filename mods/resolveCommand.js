@@ -39,12 +39,14 @@ export function hasCommandResolver() {
     return false;
 }
 
+const patchedInstances = new WeakSet();
+
 export function patchResolveCommand() {
     for (const key in window._yttv) {
         if (window._yttv[key] && window._yttv[key].instance && window._yttv[key].instance.resolveCommand) {
+            if (patchedInstances.has(window._yttv[key].instance)) continue;
 
             const ogResolve = window._yttv[key].instance.resolveCommand;
-            if (ogResolve.tizentubePatched) continue;
             window._yttv[key].instance.resolveCommand = function (cmd, _) {
                 if (cmd.setClientSettingEndpoint) {
                     // Command to change client settings. Use TizenTube configuration to change settings.
@@ -201,7 +203,7 @@ export function patchResolveCommand() {
 
                 return ogResolve.call(this, cmd, _);
             }
-            window._yttv[key].instance.resolveCommand.tizentubePatched = true;
+            patchedInstances.add(window._yttv[key].instance);
         }
     }
 }
