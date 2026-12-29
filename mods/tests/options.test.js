@@ -130,3 +130,25 @@ test('the permanent account picker keeps the actions YouTube saves later', () =>
     assert.equal(actions['another-youtube-action'].lastFired, 7, 'an action YouTube saved after injection is kept');
     assert.notEqual(actions.whos_watching_fullscreen_zero_accounts.lastFired, 5, 'the account-picker action is still rewritten');
 });
+
+test('the command hook is installed once on a resolver when a later registry entry throws once', () => {
+    const { context, document, timers } = page('loaded', {});
+    document.querySelector = selector => selector === 'video' ? element() : null;
+    let failures = 1;
+    const first = { instance: { resolveCommand() {} } };
+    const second = { instance: { get resolveCommand() {
+        if (failures-- > 0) throw new Error('not ready');
+        return undefined;
+    } } };
+    context._yttv = { first, second };
+    const hooks = new Set();
+    for (let round = 0; round < 4; round++) {
+        for (const callback of timers.splice(0)) {
+            try { callback(); } catch (e) {}
+        }
+        hooks.add(first.instance.resolveCommand);
+    }
+    assert.ok(failures < 1, 'the second entry threw while the hook was being installed');
+    assert.ok(first.instance.resolveCommand.tizentubePatched, 'the hook is installed');
+    assert.equal(hooks.size, 1, 'a retry leaves an installed hook as it is');
+});
