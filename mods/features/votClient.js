@@ -5,17 +5,32 @@ import 'core-js/stable/string/pad-start.js';
 import VOTClient, { VOTTypes } from '@vot.js/core';
 import { VOTNextWorkerProvider } from '@vot.js/core/providers/votworker';
 
-function createClient(signal) {
+const endpoint = 'http://127.0.0.1:39761';
+
+async function hasAndroidBridge(signal) {
+    if (!window.h5vcc?.tizentube) return false;
+    try {
+        const response = await fetch(endpoint + '/version', { method: 'POST', body: 'version', signal });
+        return response.ok && await response.text() === 'tt-vot/1';
+    } catch {
+        return false;
+    }
+}
+
+function createClient(signal, native) {
     return new VOTClient({
         provider: VOTNextWorkerProvider,
-        fetchFn: (url, opts) => fetch(url, { ...opts, signal }),
+        fetchFn: (url, opts) => native ? fetch(endpoint + new URL(url).pathname, {
+            method: 'POST', signal, body: opts.body,
+            headers: { 'X-VOT-Headers': opts.headers['X-VOT-Headers'] }
+        }) : fetch(url, { ...opts, signal }),
         host: 'vot-worker.vtrans.eu.cc'
     });
 }
 
 export function translate(video, id, settings, update) {
     const controller = typeof AbortController === 'function' ? new AbortController() : null;
-    const client = createClient(controller?.signal);
+    let client, native = false;
     const audio = new Audio();
     const { VideoTranslationStatus } = VOTTypes.YandexType;
     const wantsLively = settings.target === 'ru' && settings.lively;
@@ -42,8 +57,17 @@ export function translate(video, id, settings, update) {
             video.play()?.catch(() => { /* The viewer can resume with Play. */ });
         }
     }
+    const session = Date.now().toString();
+    let pending = false;
+    async function command(name, value = '') {
+        const response = await fetch(endpoint + '/audio', {
+            method: 'POST', body: [name, session, value].join('\n')
+        });
+        if (!response.ok || await response.text() !== 'ok') throw Error('Android audio failed');
+    }
     const monitor = setInterval(() => {
         if (current() !== id || !video.isConnected) stop();
+        else if (native) sync();
     }, 500);
 
     function stop(message = '') {
@@ -58,6 +82,7 @@ export function translate(video, id, settings, update) {
         video.removeEventListener('ended', finish);
         video.removeEventListener('emptied', finish);
         audio.onerror = audio.oncanplay = null;
+        if (native) command('stop').catch(() => {});
         audio.pause();
         audio.removeAttribute('src');
         audio.load();
@@ -77,6 +102,16 @@ export function translate(video, id, settings, update) {
         if (current() !== id) return stop();
         if (event?.type === 'waiting' || video.paused) playing = false;
         if (event?.type === 'playing') playing = true;
+        if (native) {
+            if (pending) return;
+            pending = true;
+            const ms = Math.round(video.currentTime * 1000 - settings.offset);
+            const play = ms >= 0 && playing && !video.seeking && !video.ended;
+            command('sync', [Math.max(0, ms), play ? 1 : 0, video.muted ? 0 : settings.voice / 100,
+                video.playbackRate].join(',')).catch(() => stop(t('vot.playFailed')))
+                .finally(() => { pending = false; });
+            return;
+        }
         audio.muted = video.muted;
         audio.playbackRate = video.playbackRate;
         const position = video.currentTime - settings.offset / 1000;
@@ -130,6 +165,11 @@ export function translate(video, id, settings, update) {
                 mix(true);
                 resume();
             };
+            if (native) {
+                await command('load', result.url);
+                if (active) audio.oncanplay();
+                return;
+            }
             audio.src = result.url;
             audio.preload = 'auto';
             audio.load();
@@ -148,6 +188,11 @@ export function translate(video, id, settings, update) {
     video.addEventListener('ended', finish);
     video.addEventListener('emptied', finish);
     timeout = setTimeout(() => stop(t('vot.timeout')), 900000);
-    Promise.resolve().then(request);
+    hasAndroidBridge(controller?.signal).then(available => {
+        if (!active) return;
+        native = available;
+        client = createClient(controller?.signal, native);
+        request();
+    });
     return { stop, mix };
 }

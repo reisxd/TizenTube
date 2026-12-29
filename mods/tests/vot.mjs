@@ -141,8 +141,28 @@ try {
     await dialog.waitFor();
     assert.equal(await dialog.locator('h2').innerText(), strings.title);
     assert.equal(requests.length, 0);
+    if (!live) {
+        const commands = [];
+        const bridge = 'http://127.0.0.1:39761';
+        await page.evaluate(() => { window.h5vcc = { tizentube: {} }; });
+        await page.route(bridge + '/version', route => route.fulfill({ body: 'tt-vot/1' }));
+        await page.route(bridge + '/audio', route => {
+            commands.push(route.request().postData().split('\n'));
+            return route.fulfill({ body: 'ok' });
+        });
+        const received = command => page.waitForResponse(response =>
+            response.url() === bridge + '/audio' && response.request().postData()?.startsWith(command + '\n'));
+        await Promise.all([received('sync'), press('Enter')]);
+        assert.equal(commands[0][0], 'load');
+        assert.equal(commands[0][1], commands[1][1]);
+        await Promise.all([received('stop'), press('Enter')]);
+        assert.equal(commands.at(-1)[0], 'stop');
+        await page.route(bridge + '/version', route => route.abort());
+        requests.length = 0;
+    }
     await press('Enter');
     await page.waitForFunction(() => window.track && !track.paused);
+    await page.evaluate(() => { delete window.h5vcc; });
     const row = name => dialog.locator('[data-row="' + name + '"]');
     assert.equal(requests[0].language, 'auto');
     assert.equal(requests[0].responseLanguage, 'ru');
