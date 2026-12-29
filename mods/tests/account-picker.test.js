@@ -20,7 +20,7 @@ test('the permanent account-picker timer follows both options', async (t) => {
     const { configWrite } = await import('../config.js');
     await import('../ui/disableWhosWatching.js');
 
-    globalThis.localStorage[actionsKey] = stored(5);
+    globalThis.localStorage[actionsKey] = stored(Date.now());
     t.mock.timers.tick(61 * 1000);
     assert.ok(lastFired() < Date.now() - 6 * 24 * 60 * 60 * 1000, 'while both options are on, the timer backdates what YouTube saved');
 
