@@ -1,15 +1,16 @@
 {
     "__contributors": [
-        "Kerry"
+        "Kerry",
+        "letr1n1ty"
     ],
     "settings": {
         "options": {
             "socialMedia": {
                 "title": "社群連結",
                 "qrCodeScanMessage": "您可以掃描下方 QR Code 前往 {{name}} 頁面",
-                "announcements": "Announcements",
-                "group": "Group",
-                "website": "Website",
+                "announcements": "公告",
+                "group": "社群",
+                "website": "網站",
                 "githubSponsors": "GitHub Sponsors"
             },
             "adBlock": "廣告攔截器",
@@ -69,7 +70,7 @@
                 "options": {
                     "showLocalSubtitle": "顯示本地字幕",
                     "showHiddenSubtitles": "顯示隱藏字幕",
-                    "persistCaptionStyle": "Remember Caption Style"
+                    "persistCaptionStyle": "記住字幕樣式"
                 }
             },
             "videoPlayer": {
@@ -83,9 +84,9 @@
                             "previousNextBtns": "啟用上一個／下一個按鈕",
                             "showSuperThxBtn": "顯示超級感謝按鈕",
                             "showSpeedCtrlBtn": "顯示速度控制按鈕",
-                            "showAIAskBtn": "Show Ask Button",
-                            "addMPBtn": "Show Mini Player Button",
-                            "swapMPWithPIP": "Swap Mini Player Button with PiP Button"
+                            "showAIAskBtn": "顯示提問按鈕",
+                            "addMPBtn": "顯示迷你播放器按鈕",
+                            "swapMPWithPIP": "將迷你播放器按鈕替換為子母畫面按鈕"
                         }
                     },
                     "preferredVideoQuality": {
@@ -105,9 +106,9 @@
                         "title": "調整幀率時的暫停時間",
                         "subtitle": "設定調整幀率時，影片暫停的秒數"
                     },
-                    "codecAny": "Any",
-                    "qualityAuto": "Auto",
-                    "hideRelatedVideosPlayer": "Hide Related Videos"
+                    "codecAny": "不限",
+                    "qualityAuto": "自動",
+                    "hideRelatedVideosPlayer": "隱藏相關影片"
                 }
             },
             "uiSettings": {
@@ -149,47 +150,47 @@
                     },
                     "sortSubscriptionsByAlphabet": "訂閱依字母排序",
                     "categories": {
-                        "search": "Search",
-                        "home": "Home",
-                        "sports": "Sports",
-                        "news": "News",
-                        "music": "Music",
-                        "podcasts": "Podcasts",
-                        "moviesAndTv": "Movies & TV",
-                        "live": "Live",
-                        "gaming": "Gaming",
-                        "subscriptions": "Subscriptions",
-                        "library": "Library",
-                        "more": "More",
+                        "search": "搜尋",
+                        "home": "首頁",
+                        "sports": "體育",
+                        "news": "新聞",
+                        "music": "音樂",
+                        "podcasts": "Podcast",
+                        "moviesAndTv": "電影與電視",
+                        "live": "直播",
+                        "gaming": "遊戲",
+                        "subscriptions": "訂閱",
+                        "library": "媒體庫",
+                        "more": "更多",
                         "shorts": "Shorts",
-                        "searchResults": "Search Results"
+                        "searchResults": "搜尋結果"
                     },
-                    "disableChannelsOnSidebar": "Disable Channels on Sidebar",
+                    "disableChannelsOnSidebar": "停用側邊欄頻道",
                     "clock": {
-                        "title": "Clock",
-                        "subtitle": "Display a clock on the screen",
+                        "title": "時鐘",
+                        "subtitle": "在畫面上顯示時鐘",
                         "options": {
-                            "enableClock": "Enable Clock",
-                            "isClock12HourFormat": "Use 12-Hour Format for Clock",
-                            "clockShowSeconds": "Show Seconds on Clock",
-                            "clockHideWhenVideoPlaying": "Hide Clock While Video is Playing"
+                            "enableClock": "啟用時鐘",
+                            "isClock12HourFormat": "使用 12 小時制",
+                            "clockShowSeconds": "顯示秒數",
+                            "clockHideWhenVideoPlaying": "播放影片時隱藏時鐘"
                         }
                     },
-                    "disableEnlargingThumbnails": "Disable Enlarged Thumbnails",
-                    "enableShrinkingThumbnails": "Enable Shrinked Thumbnails",
+                    "disableEnlargingThumbnails": "停用縮圖放大",
+                    "enableShrinkingThumbnails": "啟用縮圖縮小",
                     "sortSidebarContents": {
-                        "title": "Sort Sidebar Contents",
-                        "subtitle": "Reorder sidebar contents to your preference",
+                        "title": "側邊欄內容排序",
+                        "subtitle": "依喜好調整側邊欄內容的順序",
                         "moveUp": {
-                            "title": "Move Up",
-                            "subtitle": "Move this item up in the sidebar"
+                            "title": "上移",
+                            "subtitle": "將此項目在側邊欄中向上移動"
                         },
                         "moveDown": {
-                            "title": "Move Down",
-                            "subtitle": "Move this item down in the sidebar"
+                            "title": "下移",
+                            "subtitle": "將此項目在側邊欄中向下移動"
                         },
-                        "addToSidebar": "Add Channel to Sidebar",
-                        "removeFromSidebar": "Remove Channel from Sidebar"
+                        "addToSidebar": "將頻道加入側邊欄",
+                        "removeFromSidebar": "從側邊欄移除頻道"
                     }
                 }
             },
@@ -202,36 +203,36 @@
                     "checkForUpdatesOnStartup": "啟動時檢查更新"
                 },
                 "updateAvailable": {
-                    "title": "Update Available",
-                    "subtitle": "A new version of TizenTube Cobalt is available: {{latestVersion}}, current: {{currentVersion}}"
+                    "title": "有可用更新",
+                    "subtitle": "TizenTube Cobalt 有新版本：{{latestVersion}}，目前版本：{{currentVersion}}"
                 },
-                "releaseDate": "Release Date: {{date}}",
+                "releaseDate": "發布日期：{{date}}",
                 "updateNow": {
-                    "title": "Update Now",
-                    "subtitle": "Click to download the latest version."
+                    "title": "立即更新",
+                    "subtitle": "點擊下載最新版本。"
                 },
                 "remindLater": {
-                    "title": "Remind Me Later",
-                    "subtitle": "Check for updates later."
+                    "title": "稍後提醒我",
+                    "subtitle": "稍後再檢查更新。"
                 },
                 "upToDate": {
-                    "title": "TizenTube is up to date",
-                    "subtitle": "You are using the latest version ({{version}}) of TizenTube Cobalt."
+                    "title": "TizenTube 已是最新版本",
+                    "subtitle": "您正在使用最新版本的 TizenTube Cobalt（{{version}}）。"
                 },
                 "checkFailed": {
-                    "title": "TizenTube update check failed",
-                    "subtitle": "Could not check for updates."
+                    "title": "TizenTube 檢查更新失敗",
+                    "subtitle": "無法檢查更新。"
                 },
                 "downloading": {
-                    "title": "TizenTube Update",
-                    "subtitle": "Downloading update, please wait..."
+                    "title": "TizenTube 更新",
+                    "subtitle": "正在下載更新，請稍候……"
                 }
             },
             "time": {
-                "second": "{{count}} second",
-                "seconds": "{{count}} seconds",
-                "minute": "{{count}} minute",
-                "minutes": "{{count}} minutes"
+                "second": "{{count}} 秒",
+                "seconds": "{{count}} 秒",
+                "minute": "{{count}} 分鐘",
+                "minutes": "{{count}} 分鐘"
             }
         },
         "ttSettings": {
@@ -277,56 +278,56 @@
     },
     "player": {
         "playbackSpeed": {
-            "title": "Playback Speed",
-            "button": "Speed Controls",
-            "fixStuttering": "Fix stuttering (1.0001x)"
+            "title": "播放速度",
+            "button": "速度",
+            "fixStuttering": "修復卡頓（1.0001 倍速）"
         },
-        "miniPlayer": "Mini Player",
-        "pictureInPicture": "Picture in Picture",
-        "previous": "Previous",
-        "next": "Next",
-        "withTizenTube": "with TizenTube",
+        "miniPlayer": "迷你播放器",
+        "pictureInPicture": "子母畫面",
+        "previous": "上一個",
+        "next": "下一個",
+        "withTizenTube": "使用 TizenTube",
         "share": {
-            "title": "Share",
-            "button": "Share",
-            "qrCodeScanMessage": "Scan the QR code below to share this video."
+            "title": "分享",
+            "button": "分享",
+            "qrCodeScanMessage": "掃描下方 QR Code 分享此影片。"
         },
-        "screenOff": "Turn off screen",
+        "screenOff": "關閉螢幕",
         "chapters": {
-            "title": "Chapters",
-            "enterNudge": "To view chapters, press the up arrow button",
-            "navNudge": "Navigate between chapters",
-            "navNudgeA11y": "Press the left or right arrow button to navigate between chapters"
+            "title": "章節",
+            "enterNudge": "若要檢視章節，請按向上箭頭按鈕",
+            "navNudge": "在章節之間瀏覽",
+            "navNudgeA11y": "按左或右箭頭按鈕在章節之間瀏覽"
         },
         "queue": {
-            "title": "Queued Videos",
-            "clear": "Clear Queue"
+            "title": "播放佇列",
+            "clear": "清空佇列"
         },
         "subtitles": {
-            "otherLanguages": "Other Languages"
+            "otherLanguages": "其他語言"
         }
     },
     "toasts": {
-        "videoAddedToQueue": "Video added to queue.",
-        "videoQueueCleared": "Video queue cleared.",
+        "videoAddedToQueue": "影片已加入播放佇列。",
+        "videoQueueCleared": "播放佇列已清空。",
         "sidebarContentsUpdated": {
-            "title": "Sidebar Contents Updated",
-            "subtitle": "The sidebar contents have been updated."
+            "title": "側邊欄內容已更新",
+            "subtitle": "側邊欄內容已完成更新。"
         },
-        "feedbackSent": "Feedback sent."
+        "feedbackSent": "已送出意見回饋"
     },
     "videoMenu": {
-        "notInterested": "Not interested",
-        "dontRecommendChannel": "Don't recommend channel",
-        "play": "Play",
-        "saveToWatchLater": "Save to Watch Later",
-        "removeFromWatchLater": "Remove from Watch Later",
-        "saveToPlaylist": "Save to Playlist",
-        "addToQueue": "Add to Queue",
-        "goToChannel": "Go To Channel",
-        "videoOptions": "Video options"
+        "notInterested": "不感興趣",
+        "dontRecommendChannel": "不推薦這個頻道",
+        "play": "播放",
+        "saveToWatchLater": "儲存至稍後觀看",
+        "removeFromWatchLater": "從稍後觀看移除",
+        "saveToPlaylist": "儲存至播放清單",
+        "addToQueue": "加入播放佇列",
+        "goToChannel": "前往頻道",
+        "videoOptions": "影片選項"
     },
     "common": {
-        "back": "Back"
+        "back": "返回"
     }
 }
