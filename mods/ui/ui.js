@@ -35,6 +35,23 @@ const keys = {
   48: 0
 };
 
+// Volume keys will not wake the screen up
+const VOLUME_KEY_NAMES = new Set([
+  'AudioVolumeUp',
+  'AudioVolumeDown',
+  'AudioVolumeMute',
+  'VolumeUp',
+  'VolumeDown',
+  'VolumeMute',
+]);
+
+// 173-175: standard browser codes, 447-449: Samsung Tizen codes
+const VOLUME_KEY_CODES = new Set([173, 174, 175, 447, 448, 449]);
+
+function isVolumeKey(evt) {
+  return VOLUME_KEY_NAMES.has(evt.key) || VOLUME_KEY_CODES.has(evt.keyCode);
+}
+
 function execute_once_dom_loaded() {
 
   // Add CSS to head.
@@ -161,7 +178,7 @@ function execute_once_dom_loaded() {
 
     const container = document.getElementById('container');
 
-    if (window.screenTurnedOffAt && Date.now() - window.screenTurnedOffAt > 1000) {
+    if (!isVolumeKey(evt) && window.screenTurnedOffAt && Date.now() - window.screenTurnedOffAt > 1000) {
       for (const child of document.body.children) {
         if (child.tagName.toLowerCase() === 'script' || child.tagName.toLowerCase() === 'svg') continue;
 
