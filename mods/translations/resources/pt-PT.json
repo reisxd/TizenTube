@@ -7,9 +7,9 @@
             "socialMedia": {
                 "title": "Ligações de Redes Sociais",
                 "qrCodeScanMessage": "Podes visitar a página {{name}} ao digitalizar o código QR abaixo.",
-                "announcements": "Announcements",
-                "group": "Group",
-                "website": "Website",
+                "announcements": "Anúncios",
+                "group": "Grupo",
+                "website": "Site",
                 "githubSponsors": "GitHub Sponsors"
             },
             "adBlock": "Bloqueador de Anúncios",
@@ -69,7 +69,7 @@
                 "options": {
                     "showLocalSubtitle": "Mostrar legendas locais",
                     "showHiddenSubtitles": "Mostrar legendas ocultas",
-                    "persistCaptionStyle": "Remember Caption Style"
+                    "persistCaptionStyle": "Memorizar estilo das legendas"
                 }
             },
             "videoPlayer": {
@@ -83,9 +83,9 @@
                             "previousNextBtns": "Ativar botões Anterior e Seguinte",
                             "showSuperThxBtn": "Mostrar botão 'Super Thanks'",
                             "showSpeedCtrlBtn": "Mostrar botão de controlo de velocidade",
-                            "showAIAskBtn": "Show Ask Button",
-                            "addMPBtn": "Show Mini Player Button",
-                            "swapMPWithPIP": "Swap Mini Player Button with PiP Button"
+                            "showAIAskBtn": "Mostrar botão 'Perguntar'",
+                            "addMPBtn": "Mostrar botão do mini-reprodutor",
+                            "swapMPWithPIP": "Trocar botão do mini-reprodutor pelo botão PiP"
                         }
                     },
                     "preferredVideoQuality": {
@@ -105,9 +105,9 @@
                         "title": "Duração da pausa da taxa de fotogramas automática",
                         "subtitle": "Define a duração (em segundos) da pausa do vídeo ao ajustar a taxa de fotogramas"
                     },
-                    "codecAny": "Any",
-                    "qualityAuto": "Auto",
-                    "hideRelatedVideosPlayer": "Hide Related Videos"
+                    "codecAny": "Qualquer",
+                    "qualityAuto": "Automática",
+                    "hideRelatedVideosPlayer": "Ocultar vídeos relacionados"
                 }
             },
             "uiSettings": {
@@ -147,49 +147,49 @@
                         "title": "Abrir ao iniciar",
                         "subtitle": "Escolhe a página padrão que o TizenTube abre ao iniciar"
                     },
-                    "sortSubscriptionsByAlphabet": "Sort Subscriptions Alphabetically",
+                    "sortSubscriptionsByAlphabet": "Ordenar subscrições alfabeticamente",
                     "categories": {
-                        "search": "Search",
-                        "home": "Home",
-                        "sports": "Sports",
-                        "news": "News",
-                        "music": "Music",
+                        "search": "Pesquisa",
+                        "home": "Página inicial",
+                        "sports": "Desporto",
+                        "news": "Notícias",
+                        "music": "Música",
                         "podcasts": "Podcasts",
-                        "moviesAndTv": "Movies & TV",
-                        "live": "Live",
-                        "gaming": "Gaming",
-                        "subscriptions": "Subscriptions",
-                        "library": "Library",
-                        "more": "More",
+                        "moviesAndTv": "Filmes e TV",
+                        "live": "Em direto",
+                        "gaming": "Jogos",
+                        "subscriptions": "Subscrições",
+                        "library": "Biblioteca",
+                        "more": "Mais",
                         "shorts": "Shorts",
-                        "searchResults": "Search Results"
+                        "searchResults": "Resultados da pesquisa"
                     },
-                    "disableChannelsOnSidebar": "Disable Channels on Sidebar",
+                    "disableChannelsOnSidebar": "Desativar canais na barra lateral",
                     "clock": {
-                        "title": "Clock",
-                        "subtitle": "Display a clock on the screen",
+                        "title": "Relógio",
+                        "subtitle": "Mostrar um relógio no ecrã",
                         "options": {
-                            "enableClock": "Enable Clock",
-                            "isClock12HourFormat": "Use 12-Hour Format for Clock",
-                            "clockShowSeconds": "Show Seconds on Clock",
-                            "clockHideWhenVideoPlaying": "Hide Clock While Video is Playing"
+                            "enableClock": "Ativar relógio",
+                            "isClock12HourFormat": "Usar formato de 12 horas no relógio",
+                            "clockShowSeconds": "Mostrar segundos no relógio",
+                            "clockHideWhenVideoPlaying": "Ocultar relógio durante a reprodução"
                         }
                     },
-                    "disableEnlargingThumbnails": "Disable Enlarged Thumbnails",
-                    "enableShrinkingThumbnails": "Enable Shrinked Thumbnails",
+                    "disableEnlargingThumbnails": "Desativar miniaturas ampliadas",
+                    "enableShrinkingThumbnails": "Ativar miniaturas reduzidas",
                     "sortSidebarContents": {
-                        "title": "Sort Sidebar Contents",
-                        "subtitle": "Reorder sidebar contents to your preference",
+                        "title": "Ordenar conteúdos da barra lateral",
+                        "subtitle": "Reordena os conteúdos da barra lateral ao teu gosto",
                         "moveUp": {
-                            "title": "Move Up",
-                            "subtitle": "Move this item up in the sidebar"
+                            "title": "Mover para cima",
+                            "subtitle": "Move este item para cima na barra lateral"
                         },
                         "moveDown": {
-                            "title": "Move Down",
-                            "subtitle": "Move this item down in the sidebar"
+                            "title": "Mover para baixo",
+                            "subtitle": "Move este item para baixo na barra lateral"
                         },
-                        "addToSidebar": "Add Channel to Sidebar",
-                        "removeFromSidebar": "Remove Channel from Sidebar"
+                        "addToSidebar": "Adicionar canal à barra lateral",
+                        "removeFromSidebar": "Remover canal da barra lateral"
                     }
                 }
             },
@@ -202,36 +202,36 @@
                     "checkForUpdatesOnStartup": "Verificar atualizações ao iniciar"
                 },
                 "updateAvailable": {
-                    "title": "Update Available",
-                    "subtitle": "A new version of TizenTube Cobalt is available: {{latestVersion}}, current: {{currentVersion}}"
+                    "title": "Atualização disponível",
+                    "subtitle": "Está disponível uma nova versão do TizenTube Cobalt: {{latestVersion}}, atual: {{currentVersion}}"
                 },
-                "releaseDate": "Release Date: {{date}}",
+                "releaseDate": "Data de lançamento: {{date}}",
                 "updateNow": {
-                    "title": "Update Now",
-                    "subtitle": "Click to download the latest version."
+                    "title": "Atualizar agora",
+                    "subtitle": "Clica para descarregar a versão mais recente."
                 },
                 "remindLater": {
-                    "title": "Remind Me Later",
-                    "subtitle": "Check for updates later."
+                    "title": "Lembrar mais tarde",
+                    "subtitle": "Verificar atualizações mais tarde."
                 },
                 "upToDate": {
-                    "title": "TizenTube is up to date",
-                    "subtitle": "You are using the latest version ({{version}}) of TizenTube Cobalt."
+                    "title": "O TizenTube está atualizado",
+                    "subtitle": "Estás a usar a versão mais recente ({{version}}) do TizenTube Cobalt."
                 },
                 "checkFailed": {
-                    "title": "TizenTube update check failed",
-                    "subtitle": "Could not check for updates."
+                    "title": "Falha ao verificar atualizações do TizenTube",
+                    "subtitle": "Não foi possível verificar atualizações."
                 },
                 "downloading": {
-                    "title": "TizenTube Update",
-                    "subtitle": "Downloading update, please wait..."
+                    "title": "Atualização do TizenTube",
+                    "subtitle": "A descarregar atualização, aguarda..."
                 }
             },
             "time": {
-                "second": "{{count}} second",
-                "seconds": "{{count}} seconds",
-                "minute": "{{count}} minute",
-                "minutes": "{{count}} minutes"
+                "second": "{{count}} segundo",
+                "seconds": "{{count}} segundos",
+                "minute": "{{count}} minuto",
+                "minutes": "{{count}} minutos"
             }
         },
         "ttSettings": {
@@ -277,56 +277,56 @@
     },
     "player": {
         "playbackSpeed": {
-            "title": "Playback Speed",
-            "button": "Speed Controls",
-            "fixStuttering": "Fix stuttering (1.0001x)"
+            "title": "Velocidade de reprodução",
+            "button": "Controlo de velocidade",
+            "fixStuttering": "Corrigir engasgos (1.0001x)"
         },
-        "miniPlayer": "Mini Player",
+        "miniPlayer": "Mini-reprodutor",
         "pictureInPicture": "Picture in Picture",
-        "previous": "Previous",
-        "next": "Next",
-        "withTizenTube": "with TizenTube",
+        "previous": "Anterior",
+        "next": "Seguinte",
+        "withTizenTube": "com o TizenTube",
         "share": {
-            "title": "Share",
-            "button": "Share",
-            "qrCodeScanMessage": "Scan the QR code below to share this video."
+            "title": "Partilhar",
+            "button": "Partilhar",
+            "qrCodeScanMessage": "Digitaliza o código QR abaixo para partilhar este vídeo."
         },
-        "screenOff": "Turn off screen",
+        "screenOff": "Desligar ecrã",
         "chapters": {
-            "title": "Chapters",
-            "enterNudge": "To view chapters, press the up arrow button",
-            "navNudge": "Navigate between chapters",
-            "navNudgeA11y": "Press the left or right arrow button to navigate between chapters"
+            "title": "Capítulos",
+            "enterNudge": "Para ver os capítulos, carrega na seta para cima",
+            "navNudge": "Navegar entre capítulos",
+            "navNudgeA11y": "Carrega na seta para a esquerda ou para a direita para navegar entre capítulos"
         },
         "queue": {
-            "title": "Queued Videos",
-            "clear": "Clear Queue"
+            "title": "Vídeos na fila",
+            "clear": "Limpar fila"
         },
         "subtitles": {
-            "otherLanguages": "Other Languages"
+            "otherLanguages": "Outros idiomas"
         }
     },
     "toasts": {
-        "videoAddedToQueue": "Video added to queue.",
-        "videoQueueCleared": "Video queue cleared.",
+        "videoAddedToQueue": "Vídeo adicionado à fila.",
+        "videoQueueCleared": "Fila de vídeos limpa.",
         "sidebarContentsUpdated": {
-            "title": "Sidebar Contents Updated",
-            "subtitle": "The sidebar contents have been updated."
+            "title": "Conteúdos da barra lateral atualizados",
+            "subtitle": "Os conteúdos da barra lateral foram atualizados."
         },
-        "feedbackSent": "Feedback sent."
+        "feedbackSent": "Comentário enviado."
     },
     "videoMenu": {
-        "notInterested": "Not interested",
-        "dontRecommendChannel": "Don't recommend channel",
-        "play": "Play",
-        "saveToWatchLater": "Save to Watch Later",
-        "removeFromWatchLater": "Remove from Watch Later",
-        "saveToPlaylist": "Save to Playlist",
-        "addToQueue": "Add to Queue",
-        "goToChannel": "Go To Channel",
-        "videoOptions": "Video options"
+        "notInterested": "Não me interessa",
+        "dontRecommendChannel": "Não recomendar o canal",
+        "play": "Reproduzir",
+        "saveToWatchLater": "Guardar para ver mais tarde",
+        "removeFromWatchLater": "Remover de Ver mais tarde",
+        "saveToPlaylist": "Guardar na playlist",
+        "addToQueue": "Adicionar à fila",
+        "goToChannel": "Ir para o canal",
+        "videoOptions": "Opções do vídeo"
     },
     "common": {
-        "back": "Back"
+        "back": "Voltar"
     }
 }
