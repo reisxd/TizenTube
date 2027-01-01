@@ -1,5 +1,7 @@
 'use strict';
 
+import * as service from 'wrt:service';
+
 const options = window.cobaltLaunchOptions;
 const app = tizen.application.getCurrentApplication();
 const status = document.createElement('p');
@@ -12,6 +14,19 @@ function launchApp(operation, appId, data) {
             'http://tizen.org/appcontrol/operation/' + operation, null, null, null, data, 'SINGLE'
         );
         tizen.application.launchAppControl(control, appId, resolve, reject);
+    });
+}
+
+function launchService(appId) {
+    return new Promise(async (resolve, reject) => {
+        try {
+            if (!service.Service) {
+                await service.startService(appId);
+            } else new service.Service(appId).start();
+            resolve();
+        } catch (error) {
+            reject(error);
+        }
     });
 }
 
@@ -76,7 +91,7 @@ async function start() {
         const address = await readWifiAddress();
         const wifiProxy = address && 'http://' + address + ':' + new URL(options.proxy).port;
         status.textContent = 'Starting the TizenTube proxy…';
-        await launchApp('service', app.appInfo.packageId + '.StandaloneService', []);
+        await launchService(app.appInfo.packageId + '.StandaloneService');
         const proxy = await selectProxy(wifiProxy);
         await restartPlayerIfProxyChanged(proxy);
         const flags = ' ' + options.flags.replace(/(^| )--proxy=\S+/, '$1--proxy=' + proxy);
