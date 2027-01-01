@@ -94,9 +94,7 @@ function startServer() {
             'HTTP/1.1 200 Connection Established\r\n\r\n'
         );
 
-        const tlsServer = new tls.Server(
-            getHostCertificate(hostname === 'www.youtube.com' ? 'www.youtube.com' : 'youtube.com')
-        );
+        const tlsServer = new tls.Server(getHostCertificate(hostname));
 
         tlsServer.on('secureConnection', clientTlsSocket => {
             const httpServer = http.createServer(
