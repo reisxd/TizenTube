@@ -1,6 +1,6 @@
 // When a video ends while a side panel (comments, description, ...) is open, YouTube closes the
 // panel after 15 seconds without a key press. This keeps it open until the user closes it.
-// Autoplay isn't affected: YouTube continues with it once the panel is closed.
+// Autoplay waits for as long as the panel is open: the next video starts once it's closed.
 import { configRead } from '../config.js';
 
 const MAX_TRIES = 240;
