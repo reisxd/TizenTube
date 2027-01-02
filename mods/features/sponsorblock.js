@@ -61,6 +61,7 @@ class SponsorBlockHandler {
   attachVideoTimeout = null;
   nextSkipTimeout = null;
   sliderInterval = null;
+  buildOverlayTimeout = null;
 
   observer = null;
   scheduleSkipHandler = null;
@@ -93,6 +94,9 @@ class SponsorBlockHandler {
       )}`
     );
     const results = await resp.json();
+
+    // The user may have moved on to another video while this was loading.
+    if (!this.active) return;
 
     const result = results.find((v) => v.videoID === this.videoID);
     console.info(this.videoID, 'Got it:', result);
@@ -182,7 +186,11 @@ class SponsorBlockHandler {
 
     const videoDuration = this.video.duration;
     const slider = document.querySelector('div[idomkey="slider"]');
-    if (!slider) return setTimeout(() => this.buildOverlay(), 100);
+    if (!slider) {
+      clearTimeout(this.buildOverlayTimeout);
+      this.buildOverlayTimeout = setTimeout(() => this.buildOverlay(), 100);
+      return;
+    }
 
     this.segmentsoverlay = document.createElement('div');
 
@@ -277,20 +285,10 @@ class SponsorBlockHandler {
     );
     nextSegments.sort((s1, s2) => s1.segment[0] - s2.segment[0]);
 
-    if (!nextSegments.length) {
-      console.info(this.videoID, 'No more segments');
-      return;
-    }
+    if (!nextSegments.length) return;
 
     const [segment] = nextSegments;
     const [start, end] = segment.segment;
-    console.info(
-      this.videoID,
-      'Scheduling skip of',
-      segment,
-      'in',
-      start - this.video.currentTime
-    );
 
     this.nextSkipTimeout = setTimeout(() => {
       if (this.video.paused) {
@@ -363,6 +361,11 @@ class SponsorBlockHandler {
     if (this.sliderInterval) {
       clearInterval(this.sliderInterval);
       this.sliderInterval = null;
+    }
+
+    if (this.buildOverlayTimeout) {
+      clearTimeout(this.buildOverlayTimeout);
+      this.buildOverlayTimeout = null;
     }
 
     if (this.observer) {
