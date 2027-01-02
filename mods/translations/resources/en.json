@@ -110,7 +110,8 @@
                     },
                     "codecAny": "Any",
                     "qualityAuto": "Auto",
-                    "hideRelatedVideosPlayer": "Hide Related Videos"
+                    "hideRelatedVideosPlayer": "Hide Related Videos",
+                    "enableHdr": "Allow HDR (turn off if HDR videos look too dark)"
                 }
             },
             "time": {

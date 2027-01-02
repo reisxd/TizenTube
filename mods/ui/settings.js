@@ -421,6 +421,11 @@ export default function modernUI(update, parameters) {
                     value: 'hideRelatedVideosPlayer'
                 },
                 {
+                    name: t('settings.options.videoPlayer.options.enableHdr'),
+                    icon: 'VIDEO_QUALITY',
+                    value: 'enableHdr'
+                },
+                {
                     name: t('settings.options.videoPlayer.options.preferredVideoCodec.title'),
                     icon: 'VIDEO_QUALITY',
                     value: null,
