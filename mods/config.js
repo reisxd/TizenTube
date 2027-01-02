@@ -47,6 +47,7 @@ const defaultConfig = {
   hideWatchedVideosPages: [],
   enableHideEndScreenCards: false,
   enableYouThereRenderer: true,
+  enableKeepPanelsOpen: false,
   lastAnnouncementCheck: 0,
   enableScreenDimming: false,
   dimmingTimeout: 60,

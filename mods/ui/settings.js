@@ -242,6 +242,11 @@ export default function modernUI(update, parameters) {
                     value: 'enableYouThereRenderer'
                 },
                 {
+                    name: t('settings.options.misc.options.keepPanelsOpen'),
+                    icon: 'COMMENT',
+                    value: 'enableKeepPanelsOpen'
+                },
+                {
                     name: t('settings.options.misc.options.paidPromoOverlay'),
                     icon: 'MONEY_HAND',
                     value: 'enablePaidPromotionOverlay'

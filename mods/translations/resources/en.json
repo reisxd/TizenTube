@@ -48,6 +48,7 @@
                 "options": {
                     "endScreenCards": "Hide End Screen Cards",
                     "youThereRenderer": "Enable 'Are you still watching?' Renderer",
+                    "keepPanelsOpen": "Keep Comments and Other Panels Open After a Video Ends",
                     "paidPromoOverlay": "Enable 'Includes paid promotion' Overlay",
                     "whosWatching": {
                         "title": "Who's Watching Menu",
